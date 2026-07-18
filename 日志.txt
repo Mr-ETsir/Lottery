@@ -1,0 +1,326 @@
+"A:\DevEco Studio\tools\node\node.exe" "A:\DevEco Studio\tools\hvigor\bin\hvigorw.js" --mode module -p module=Lottery@default -p product=default -p requiredDeviceType=phone assembleHap --analyze=normal --parallel --incremental --daemon
+> hvigor Finished :Lottery:default@PreBuild... after 271 ms 
+> hvigor Finished :Lottery:default@CreateModuleInfo... after 1 ms 
+> hvigor Finished :Lottery:default@GenerateMetadata... after 3 ms 
+> hvigor Finished :Lottery:default@ConfigureCmake... after 1 ms 
+> hvigor Finished :Lottery:default@MergeProfile... after 5 ms 
+> hvigor Finished :Lottery:default@CreateBuildProfile... after 3 ms 
+> hvigor Finished :Lottery:default@PreCheckSyscap... after 1 ms 
+> hvigor Finished :Lottery:default@GeneratePkgContextInfo... after 9 ms 
+> hvigor Finished :Lottery:default@GeneratePkgSdkInfo... after 4 ms 
+> hvigor Finished :Lottery:default@ProcessIntegratedHsp... after 1 ms 
+> hvigor Finished :Lottery:default@BuildNativeWithCmake... after 1 ms 
+> hvigor Finished :Lottery:default@MakePackInfo... after 4 ms 
+> hvigor Finished :Lottery:default@SyscapTransform... after 24 ms 
+> hvigor Finished :Lottery:default@ProcessProfile... after 546 ms 
+> hvigor Finished :Lottery:default@ProcessRouterMap... after 4 ms 
+> hvigor Finished :Lottery:default@ProcessShareConfig... after 3 ms 
+> hvigor Finished :Lottery:default@ProcessStartupConfig... after 2 ms 
+> hvigor Finished :Lottery:default@BuildNativeWithNinja... after 2 ms 
+> hvigor Finished :Lottery:default@ProcessResource... after 10 ms 
+> hvigor Finished :Lottery:default@GenerateLoaderJson... after 11 ms 
+> hvigor Finished :Lottery:default@ProcessLibs... after 7 ms 
+> hvigor Finished :Lottery:default@CompileResource... after 1 s 330 ms 
+> hvigor Finished :Lottery:default@DoNativeStrip... after 3 ms 
+> hvigor Finished :Lottery:default@BuildJS... after 4 ms 
+> hvigor Finished :Lottery:default@CacheNativeLibs... after 9 ms 
+> hvigor ERROR: Failed :Lottery:default@CompileArkTS... 
+> hvigor WARN: 
+1 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/DatabaseService.ets:79:51
+ Function may throw exceptions. Special handling is required.
+
+2 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/DatabaseService.ets:87:11
+ Function may throw exceptions. Special handling is required.
+
+3 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/DatabaseService.ets:88:11
+ Function may throw exceptions. Special handling is required.
+
+4 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/DatabaseService.ets:89:11
+ Function may throw exceptions. Special handling is required.
+
+5 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/DatabaseService.ets:94:56
+ Function may throw exceptions. Special handling is required.
+
+6 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/DatabaseService.ets:96:5
+ Function may throw exceptions. Special handling is required.
+
+7 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/DatabaseService.ets:100:15
+ Function may throw exceptions. Special handling is required.
+
+8 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:19:56
+ Function may throw exceptions. Special handling is required.
+
+9 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:22:12
+ Function may throw exceptions. Special handling is required.
+
+10 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:23:26
+ Function may throw exceptions. Special handling is required.
+
+11 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:23:44
+ Function may throw exceptions. Special handling is required.
+
+12 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:24:29
+ Function may throw exceptions. Special handling is required.
+
+13 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:24:49
+ Function may throw exceptions. Special handling is required.
+
+14 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:25:29
+ Function may throw exceptions. Special handling is required.
+
+15 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:25:49
+ Function may throw exceptions. Special handling is required.
+
+16 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:26:28
+ Function may throw exceptions. Special handling is required.
+
+17 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:26:48
+ Function may throw exceptions. Special handling is required.
+
+18 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:27:32
+ Function may throw exceptions. Special handling is required.
+
+19 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:27:52
+ Function may throw exceptions. Special handling is required.
+
+20 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:28:30
+ Function may throw exceptions. Special handling is required.
+
+21 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:28:48
+ Function may throw exceptions. Special handling is required.
+
+22 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:32:5
+ Function may throw exceptions. Special handling is required.
+
+23 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:44:56
+ Function may throw exceptions. Special handling is required.
+
+24 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:47:9
+ Function may throw exceptions. Special handling is required.
+
+25 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:48:26
+ Function may throw exceptions. Special handling is required.
+
+26 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:48:44
+ Function may throw exceptions. Special handling is required.
+
+27 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:49:29
+ Function may throw exceptions. Special handling is required.
+
+28 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:49:49
+ Function may throw exceptions. Special handling is required.
+
+29 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:50:29
+ Function may throw exceptions. Special handling is required.
+
+30 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:50:49
+ Function may throw exceptions. Special handling is required.
+
+31 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:51:28
+ Function may throw exceptions. Special handling is required.
+
+32 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:51:48
+ Function may throw exceptions. Special handling is required.
+
+33 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:52:32
+ Function may throw exceptions. Special handling is required.
+
+34 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:52:52
+ Function may throw exceptions. Special handling is required.
+
+35 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:53:30
+ Function may throw exceptions. Special handling is required.
+
+36 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:53:48
+ Function may throw exceptions. Special handling is required.
+
+37 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:56:5
+ Function may throw exceptions. Special handling is required.
+
+38 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:73:33
+ Function may throw exceptions. Special handling is required.
+
+39 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:92:40
+ Function may throw exceptions. Special handling is required.
+
+40 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:104:40
+ Function may throw exceptions. Special handling is required.
+
+41 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/FortuneService.ets:142:13
+ Function may throw exceptions. Special handling is required.
+
+42 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:20:56
+ Function may throw exceptions. Special handling is required.
+
+43 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:23:12
+ Function may throw exceptions. Special handling is required.
+
+44 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:24:26
+ Function may throw exceptions. Special handling is required.
+
+45 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:24:44
+ Function may throw exceptions. Special handling is required.
+
+46 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:25:31
+ Function may throw exceptions. Special handling is required.
+
+47 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:25:51
+ Function may throw exceptions. Special handling is required.
+
+48 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:26:33
+ Function may throw exceptions. Special handling is required.
+
+49 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:26:53
+ Function may throw exceptions. Special handling is required.
+
+50 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:27:33
+ Function may throw exceptions. Special handling is required.
+
+51 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:27:53
+ Function may throw exceptions. Special handling is required.
+
+52 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:31:5
+ Function may throw exceptions. Special handling is required.
+
+53 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:44:33
+ Function may throw exceptions. Special handling is required.
+
+54 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:59:40
+ Function may throw exceptions. Special handling is required.
+
+55 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:74:40
+ Function may throw exceptions. Special handling is required.
+
+56 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/WishService.ets:86:40
+ Function may throw exceptions. Special handling is required.
+
+57 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:19:56
+ Function may throw exceptions. Special handling is required.
+
+58 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:22:12
+ Function may throw exceptions. Special handling is required.
+
+59 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:23:26
+ Function may throw exceptions. Special handling is required.
+
+60 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:23:44
+ Function may throw exceptions. Special handling is required.
+
+61 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:24:33
+ Function may throw exceptions. Special handling is required.
+
+62 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:24:51
+ Function may throw exceptions. Special handling is required.
+
+63 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:25:29
+ Function may throw exceptions. Special handling is required.
+
+64 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:25:49
+ Function may throw exceptions. Special handling is required.
+
+65 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:26:29
+ Function may throw exceptions. Special handling is required.
+
+66 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:26:49
+ Function may throw exceptions. Special handling is required.
+
+67 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:27:28
+ Function may throw exceptions. Special handling is required.
+
+68 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:27:48
+ Function may throw exceptions. Special handling is required.
+
+69 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:28:32
+ Function may throw exceptions. Special handling is required.
+
+70 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:28:52
+ Function may throw exceptions. Special handling is required.
+
+71 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:29:28
+ Function may throw exceptions. Special handling is required.
+
+72 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:29:48
+ Function may throw exceptions. Special handling is required.
+
+73 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:30:33
+ Function may throw exceptions. Special handling is required.
+
+74 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:30:53
+ Function may throw exceptions. Special handling is required.
+
+75 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:34:5
+ Function may throw exceptions. Special handling is required.
+
+76 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:49:40
+ Function may throw exceptions. Special handling is required.
+
+77 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/service/HistoryService.ets:61:40
+ Function may throw exceptions. Special handling is required.
+
+78 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/viewmodel/MineViewModel.ets:52:32
+ 'getContext' has been deprecated.
+
+79 WARN: ArkTS:WARN File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/viewmodel/MineViewModel.ets:67:32
+ 'getContext' has been deprecated.
+
+> hvigor ERROR: 00305015 Rollup Error
+Error Message: Unexpected token (Note that you need plugins to import files that are not JavaScript)
+. At file: A:\liu23\Documents\homework\HarmonyOS\Lottery\Lottery\src\main\ets\pages\MainPage.ets:29
+1 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Cannot find module '@kit.SensorService' or its corresponding type declarations. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/FortuneDrawContent.ets:6:24
+
+
+2 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Cannot find module '@kit.VibratorKit' or its corresponding type declarations. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/FortuneDrawContent.ets:7:26
+
+
+3 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Argument of type 'HorizontalAlign' is not assignable to parameter of type 'VerticalAlign'. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/FortuneDrawContent.ets:249:21
+
+
+4 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Property 'justifyContent' does not exist on type 'StackAttribute'. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/WishContent.ets:329:6
+
+
+5 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Property 'maxHeight' does not exist on type 'ListAttribute'. Did you mean 'height'? At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MineContent.ets:213:10
+
+
+6 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Property 'maxHeight' does not exist on type 'ListAttribute'. Did you mean 'height'? At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MineContent.ets:303:10
+
+
+7 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Property 'maxHeight' does not exist on type 'ScrollAttribute'. Did you mean 'height'? At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MineContent.ets:497:10
+
+
+8 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Property 'justifyContent' does not exist on type 'StackAttribute'. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MineContent.ets:508:6
+
+
+9 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Property 'justifyContent' does not exist on type 'StackAttribute'. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MineContent.ets:575:6
+
+
+10 ERROR: 10505001 ArkTS Compiler Error
+Error Message: Property 'justifyContent' does not exist on type 'StackAttribute'. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MineContent.ets:622:6
+
+
+11 ERROR: 10905402 ArkTS Compiler Error
+Error Message: A page configured in 'main_pages.json or build-profile.json5' must have one and only one '@Entry' decorator. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MainPage.ets
+
+* Try the following:
+  > Please make sure that the splash page has one and only one '@Entry' decorator.
+
+
+12 ERROR: 10905210 ArkTS Compiler Error
+Error Message: In an '@Entry' decorated component, the 'build' method can have only one root node, which must be a container component. At File: A:/liu23/Documents/homework/HarmonyOS/Lottery/Lottery/src/main/ets/pages/MainPage.ets:19:12
+
+
+COMPILE RESULT:FAIL {ERROR:13 WARN:79}
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+
+> hvigor ERROR: BUILD FAILED in 38 s 90 ms

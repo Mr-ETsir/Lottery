@@ -1,0 +1,69 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "A:/HMOSkey/et.p12",
+          "storePassword": "00000030CA94120D2214EE08C78A40EF6B52615C886933B8234B549B9DD58AA0FF78110043E1B53C92AEAC81FBBF91FE7DB56FB3AF7EF1D4B329C82D5B01FBEC",
+          "keyAlias": "etapp11",
+          "keyPassword": "00000030F6DD6CA3553EEFE7F3DB8EF728EBBBDC77D70C5DAEE936C04B6CAB8FC2E26CC63EFC4DE45F851C97E5AB3C91E124CEF150CA355232AAE02761CEED2F",
+          "signAlg": "SHA256withECDSA",
+          "profile": "A:/HMOSkey/etapp11Release.p7b",
+          "certpath": "A:/HMOSkey/etapp1.cer"
+        }
+      },
+      {
+        "name": "release",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "A:/HMOSkey/et.p12",
+          "storePassword": "Chinese20040731~Chinese20040731~",
+          "keyAlias": "etapp11",
+          "keyPassword": "Chinese20040731~Chinese20040731~",
+          "signAlg": "SHA256withECDSA",
+          "profile": "A:/HMOSkey/etapp11Release.p7b",
+          "certpath": "A:/HMOSkey/etapp1.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.1.1(24)",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "Lottery",
+      "srcPath": "./Lottery",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

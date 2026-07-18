@@ -1,0 +1,4560 @@
+import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from "@kit.AbilityKit";
+import { hilog } from "@kit.PerformanceAnalysisKit";
+import { window } from "@kit.ArkUI";
+
+const DOMAIN: number = 0x0000;
+
+export default class LotteryAbility extends UIAbility {
+  onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    try {
+      this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
+    } catch (err) {
+      hilog.error(DOMAIN, "Lottery", "Failed to set colorMode. Cause: %{public}s", JSON.stringify(err));
+    }
+    hilog.info(DOMAIN, "Lottery", "%{public}s", "Ability onCreate");
+  }
+
+  onDestroy(): void {
+    hilog.info(DOMAIN, "Lottery", "%{public}s", "Ability onDestroy");
+  }
+
+  async onWindowStageCreate(windowStage: window.WindowStage): Promise<void> {
+    hilog.info(DOMAIN, "Lottery", "%{public}s", "Ability onWindowStageCreate");
+
+    // 隐私合规：不在同意隐私政策前初始化数据库或获取用户信息
+    windowStage.loadContent("pages/MainPage", (err) => {
+      if (err.code) {
+        hilog.error(DOMAIN, "Lottery", "Failed to load the content. Cause: %{public}s", JSON.stringify(err));
+        return;
+      }
+      hilog.info(DOMAIN, "Lottery", "Succeeded in loading the content.");
+    });
+  }
+
+  onWindowStageDestroy(): void {
+    hilog.info(DOMAIN, "Lottery", "%{public}s", "Ability onWindowStageDestroy");
+  }
+
+  onForeground(): void {
+    hilog.info(DOMAIN, "Lottery", "%{public}s", "Ability onForeground");
+  }
+
+  onBackground(): void {
+    hilog.info(DOMAIN, "Lottery", "%{public}s", "Ability onBackground");
+  }
+}
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { BackupExtensionAbility, BundleVersion } from '@kit.CoreFileKit';
+
+const DOMAIN = 0x0000;
+
+export default class LotteryBackupAbility extends BackupExtensionAbility {
+  async onBackup() {
+    hilog.info(DOMAIN, 'testTag', 'onBackup ok');
+    await Promise.resolve();
+  }
+
+  async onRestore(bundleVersion: BundleVersion) {
+    hilog.info(DOMAIN, 'testTag', 'onRestore ok %{public}s', JSON.stringify(bundleVersion));
+    await Promise.resolve();
+  }
+}/**
+ * @file 签文数据模型
+ * @author
+ */
+@ObservedV2
+export class FortuneModel {
+  @Trace id: number = 0;
+  @Trace level: string = "";
+  @Trace color: string = "";
+  @Trace text: string = "";
+  @Trace blessing: string = "";
+  @Trace weight: number = 0;
+
+  constructor(id: number, level: string, color: string, text: string, blessing: string, weight: number) {
+    this.id = id;
+    this.level = level;
+    this.color = color;
+    this.text = text;
+    this.blessing = blessing;
+    this.weight = weight;
+  }
+
+  static fromRow(row: Record<string, number | string>): FortuneModel {
+    const id: number = row["id"] as number;
+    const level: string = row["level"] as string;
+    const color: string = row["color"] as string;
+    const text: string = row["text"] as string;
+    const blessing: string = row["blessing"] as string;
+    const weight: number = row["weight"] as number;
+    const model = new FortuneModel(id, level, color, text, blessing, weight);
+    return model;
+  }
+
+  toValuesBucket(): Record<string, number | string> {
+    const bucket: Record<string, number | string> = {};
+    bucket["level"] = this.level;
+    bucket["color"] = this.color;
+    bucket["text"] = this.text;
+    bucket["blessing"] = this.blessing;
+    bucket["weight"] = this.weight;
+    return bucket;
+  }
+}
+/**
+ * @file 抽签历史数据模型
+ * @author
+ */
+@ObservedV2
+export class HistoryModel {
+  @Trace id: number = 0;
+  @Trace fortuneId: number = 0;
+  @Trace level: string = "";
+  @Trace color: string = "";
+  @Trace text: string = "";
+  @Trace blessing: string = "";
+  @Trace note: string = "";
+  @Trace createdAt: string = "";
+
+  constructor(id: number, fortuneId: number, level: string, color: string, text: string,
+    blessing: string, note: string, createdAt: string) {
+    this.id = id;
+    this.fortuneId = fortuneId;
+    this.level = level;
+    this.color = color;
+    this.text = text;
+    this.blessing = blessing;
+    this.note = note;
+    this.createdAt = createdAt;
+  }
+
+  static fromRow(row: Record<string, number | string>): HistoryModel {
+    const id: number = row["id"] as number;
+    const fortuneId: number = row["fortune_id"] as number;
+    const level: string = row["level"] as string;
+    const color: string = row["color"] as string;
+    const text: string = row["text"] as string;
+    const blessing: string = row["blessing"] as string;
+    const note: string = (row["note"] as string) || "";
+    const createdAt: string = row["created_at"] as string;
+    const model = new HistoryModel(id, fortuneId, level, color, text, blessing, note, createdAt);
+    return model;
+  }
+}
+/**
+ * @file 愿望数据模型
+ * @author
+ */
+@ObservedV2
+export class WishModel {
+  @Trace id: number = 0;
+  @Trace content: string = "";
+  @Trace status: string = "active";
+  @Trace createdAt: string = "";
+
+  constructor(id: number, content: string, status: string, createdAt: string) {
+    this.id = id;
+    this.content = content;
+    this.status = status;
+    this.createdAt = createdAt;
+  }
+
+  static fromRow(row: Record<string, number | string>): WishModel {
+    const id: number = row["id"] as number;
+    const content: string = row["content"] as string;
+    const status: string = row["status"] as string;
+    const createdAt: string = row["created_at"] as string;
+    const model = new WishModel(id, content, status, createdAt);
+    return model;
+  }
+
+  toValuesBucket(): Record<string, number | string> {
+    const bucket: Record<string, number | string> = {};
+    bucket["content"] = this.content;
+    bucket["status"] = this.status;
+    return bucket;
+  }
+}
+/**
+ * @file 抽签页面 - 签筒动画、摇一摇抽签、结果展示（古典寺庙+新国潮融合风格）
+ * @author
+ */
+import { IndexViewModel } from "../viewmodel/IndexViewModel";
+import { SensorService } from "../service/SensorService";
+
+@ComponentV2
+export struct FortuneDrawContent {
+  @Param viewModel: IndexViewModel = new IndexViewModel();
+  @Param privacyAccepted: boolean = false;
+  @Local tubeShakeOffset: number = 0;
+  @Local flyingStickY: number = 0;
+  @Local flyingStickX: number = 0;
+  @Local flyingStickRotate: number = 0;
+  @Local flyingStickOpacity: number = 0;
+  @Local revealingStickScale: number = 1;
+  @Local revealingStickOpacity: number = 1;
+  @Local resultCardOpacity: number = 0;
+  @Local resultCardScale: number = 0.85;
+  @Local resultCardTranslateY: number = 30;
+  @Local stickWobbleX: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  @Local stickWobbleY: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  @Local isAnimating: boolean = false;
+  private shakeTimer: number = 0;
+  private wobbleTimer: number = 0;
+
+  aboutToAppear(): void {
+    // 隐私合规：仅当用户同意隐私政策后才启动传感器
+    if (this.privacyAccepted) {
+      SensorService.init(() => {
+        if (!this.viewModel.isIdle() || this.isAnimating) {
+          return;
+        }
+        this.onDraw();
+      });
+    }
+  }
+
+  aboutToDisappear(): void {
+    SensorService.destroy();
+    this.clearShakeTimer();
+    this.stopStickWobble();
+    this.viewModel.clearAllTimers();
+  }
+
+  clearShakeTimer(): void {
+    if (this.shakeTimer !== 0) {
+      clearTimeout(this.shakeTimer);
+      this.shakeTimer = 0;
+    }
+  }
+
+  async onDraw(): Promise<void> {
+    // 先检查签筒是否为空，避免空签筒时动画卡住
+    await this.viewModel.drawFortune();
+    if (this.viewModel.errorMessage.length > 0) {
+      return;
+    }
+    SensorService.vibrate(80);
+    this.isAnimating = true;
+    this.playShakeAnimation();
+    this.startStickWobble();
+  }
+
+  startStickWobble(): void {
+    const wobbleLoop = (): void => {
+      if (!this.isAnimating) {
+        return;
+      }
+      const newX: number[] = [];
+      const newY: number[] = [];
+      for (let i = 0; i < 10; i++) {
+        newX[i] = (Math.random() - 0.5) * 10;
+        newY[i] = (Math.random() - 0.5) * 4;
+      }
+      this.stickWobbleX = newX;
+      this.stickWobbleY = newY;
+      this.wobbleTimer = setTimeout(wobbleLoop, 60);
+    };
+    wobbleLoop();
+  }
+
+  stopStickWobble(): void {
+    if (this.wobbleTimer !== 0) {
+      clearTimeout(this.wobbleTimer);
+      this.wobbleTimer = 0;
+    }
+    const zeros: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    this.stickWobbleX = zeros;
+    this.stickWobbleY = zeros;
+  }
+
+  playShakeAnimation(): void {
+    const shakePattern: number[] = [-12, 9, -7, 5, -4, 2, 0];
+    let delay: number = 0;
+    for (let i = 0; i < shakePattern.length; i++) {
+      const offset: number = shakePattern[i];
+      this.shakeTimer = setTimeout(() => {
+        this.tubeShakeOffset = offset;
+      }, delay);
+      delay += 70;
+    }
+
+    // 签条飞出阶段 — 同时停止筒内签条晃动
+    this.shakeTimer = setTimeout(() => {
+      this.stopStickWobble();
+      animateTo({ duration: 400, curve: Curve.EaseOut }, () => {
+        this.flyingStickY = -55;
+        this.flyingStickX = 20;
+        this.flyingStickRotate = -15;
+        this.flyingStickOpacity = 1;
+      });
+    }, 550);
+
+    // 签条绽放消失阶段
+    this.shakeTimer = setTimeout(() => {
+      animateTo({ duration: 450, curve: Curve.EaseIn }, () => {
+        this.revealingStickScale = 3.5;
+        this.revealingStickOpacity = 0;
+      });
+    }, 1200);
+
+    // 结果卡片入场阶段
+    this.shakeTimer = setTimeout(() => {
+      animateTo({ duration: 500, curve: Curve.EaseOut }, () => {
+        this.resultCardOpacity = 1;
+        this.resultCardScale = 1;
+        this.resultCardTranslateY = 0;
+      });
+      this.isAnimating = false;
+    }, 1700);
+  }
+
+  resetAnimationState(): void {
+    this.clearShakeTimer();
+    this.stopStickWobble();
+    this.isAnimating = false;
+    this.tubeShakeOffset = 0;
+    this.flyingStickY = 0;
+    this.flyingStickX = 0;
+    this.flyingStickRotate = 0;
+    this.flyingStickOpacity = 0;
+    this.revealingStickScale = 1;
+    this.revealingStickOpacity = 1;
+    this.resultCardOpacity = 0;
+    this.resultCardScale = 0.85;
+    this.resultCardTranslateY = 30;
+  }
+
+  onRetry(): void {
+    SensorService.resetBaseline();
+    this.viewModel.resetDraw();
+    this.resetAnimationState();
+  }
+
+  build() {
+    Stack() {
+      Scroll() {
+        Column() {
+          if (this.viewModel.isResult() && this.viewModel.result !== null) {
+            this.buildResultCard();
+          } else {
+            this.buildTubeSection();
+          }
+        }
+        .width("100%")
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+      }
+      .width("100%")
+      .height("100%")
+      .scrollBar(BarState.Off)
+    }
+    .width("100%")
+    .height("100%")
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [
+        [$r("app.color.bg_warm_light"), 0],
+        [$r("app.color.bg_primary"), 0.4],
+        [$r("app.color.bg_warm_dark"), 1]
+      ]
+    })
+  }
+
+  @Builder
+  buildTubeSection() {
+    Column() {
+      Row() {
+        Column().width(40).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.2)
+        Column().width(12)
+        Column().width(40).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.2)
+      }
+      .justifyContent(FlexAlign.Center)
+      .margin({ bottom: 22 })
+
+      Text($r("app.string.app_title"))
+        .fontSize($r("app.float.font_size_hero"))
+        .fontWeight(FontWeight.Bold)
+        .fontColor($r("app.color.color_accent_dark"))
+        .letterSpacing(14)
+        .margin({ bottom: 6 })
+
+      Text($r("app.string.app_subtitle"))
+        .fontSize($r("app.float.font_size_caption"))
+        .fontColor($r("app.color.color_gold_dark"))
+        .letterSpacing(8)
+        .margin({ bottom: 24 })
+
+      this.buildFortuneTube()
+
+      if (this.viewModel.errorMessage.length > 0) {
+        Text(this.viewModel.errorMessage)
+          .fontSize($r("app.float.font_size_caption"))
+          .fontColor($r("app.color.color_danger"))
+          .margin({ top: 20, bottom: 18 })
+      } else {
+        Text(this.viewModel.isDrawing() ?
+          $r("app.string.drawing_hint") : $r("app.string.shake_hint"))
+          .fontSize($r("app.float.font_size_caption"))
+          .fontColor($r("app.color.color_text_tertiary"))
+          .margin({ top: 20, bottom: 18 })
+      }
+
+      this.buildDrawButton()
+    }
+    .alignItems(HorizontalAlign.Center)
+  }
+
+  @Builder
+  buildFortuneTube() {
+    Column() {
+      Stack() {
+        Row() {
+          ForEach([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], (i: number) => {
+            Column() {
+              Stack() {
+                Column()
+                  .width(5)
+                  .height(9)
+                  .borderRadius({ topLeft: 2, topRight: 2 })
+                  .backgroundColor("#C0392B")
+                Column()
+                  .width(2)
+                  .height(6)
+                  .borderRadius(1)
+                  .backgroundColor("#E0505080")
+                  .margin({ top: 1 })
+              }
+            }
+            .width(9)
+            .height(62 + (i % 5) * 3)
+            .borderRadius(4)
+            .linearGradient({
+              direction: GradientDirection.Left,
+              colors: i % 2 === 0 ?
+                [["#F5E6C8", 0], ["#E8C898", 0.6], ["#DEB887", 1]] :
+                [["#FAEBD7", 0], ["#ECD5B0", 0.6], ["#E8D5B0", 1]]
+            })
+            .border({ width: 0.5, color: "#C8A88060" })
+            .shadow({ radius: 2, color: "#18000000", offsetY: 1 })
+            .alignItems(HorizontalAlign.Center)
+            .margin({ left: 1, right: 1 })
+            .translate({ x: this.stickWobbleX[i], y: this.stickWobbleY[i] })
+          })
+        }
+        .width(160)
+        .justifyContent(FlexAlign.Center)
+      }
+      .width(160)
+      .height(60)
+      .clip(false)
+
+      Column()
+        .width(164)
+        .height(6)
+        .borderRadius(3)
+        .linearGradient({
+          direction: GradientDirection.Top,
+          colors: [
+            ["#B8964A", 0],
+            ["#A07830", 0.5],
+            ["#8B6520", 1]
+          ]
+        })
+        .shadow({ radius: 2, color: "#30907020" })
+
+      Stack() {
+        Column() {
+          Column().width("85%").height(1).backgroundColor("#C9A04B").opacity(0.25).borderRadius(0.5).margin({ top: 14 })
+          Column().width("85%").height(1).backgroundColor("#C9A04B").opacity(0.18).borderRadius(0.5).margin({ top: 22 })
+          Column().width("85%").height(1).backgroundColor("#C9A04B").opacity(0.25).borderRadius(0.5).margin({ top: 22 })
+          Column().width("85%").height(1).backgroundColor("#C9A04B").opacity(0.18).borderRadius(0.5).margin({ top: 22 })
+        }
+        .width(160)
+        .height(200)
+        .linearGradient({
+          direction: GradientDirection.Top,
+          colors: [
+            ["#A07048", 0],
+            ["#8B5E34", 0.15],
+            ["#7A4F2A", 0.5],
+            ["#684220", 0.85],
+            ["#5A3618", 1]
+          ]
+        })
+        .alignItems(HorizontalAlign.Center)
+
+        Column()
+          .width(30)
+          .height(200)
+          .linearGradient({
+            direction: GradientDirection.Left,
+            colors: [
+              ["#FFFFFF00", 1],
+              ["#FFFFFF08", 0.7],
+              ["#FFFFFF12", 0.3],
+              ["#FFFFFF00", 0]
+            ]
+          })
+          .position({ left: 4, top: 0 })
+
+        Column()
+          .width(24)
+          .height(200)
+          .linearGradient({
+            direction: GradientDirection.Right,
+            colors: [
+              ["#00000000", 1],
+              ["#00000010", 0.5],
+              ["#00000025", 0]
+            ]
+          })
+          .position({ right: 0, top: 0 })
+      }
+      .width(160)
+      .height(200)
+
+      Column()
+        .width(166)
+        .height(8)
+        .borderRadius({ bottomLeft: 6, bottomRight: 6 })
+        .linearGradient({
+          direction: GradientDirection.Top,
+          colors: [
+            ["#B8964A", 0],
+            ["#8B6520", 0.5],
+            ["#6B4A10", 1]
+          ]
+        })
+        .shadow({ radius: 4, color: "#406B4A10", offsetY: 2 })
+
+      Column() {
+        Column()
+          .width(8)
+          .height(14)
+          .borderRadius({ topLeft: 3, topRight: 3 })
+          .backgroundColor("#C0392B")
+        Text("签")
+          .fontSize(9)
+          .fontColor("#8B4513")
+          .fontWeight(FontWeight.Bold)
+          .margin({ top: 4 })
+      }
+      .width(12)
+      .height(110)
+      .borderRadius(6)
+      .linearGradient({
+        direction: GradientDirection.Left,
+        colors: [["#FAEBD7", 0], ["#E8D5B0", 1]]
+      })
+      .border({ width: 1, color: $r("app.color.color_gold") })
+      .alignItems(HorizontalAlign.Center)
+      .shadow({ radius: 8, color: "#30000000", offsetY: 2 })
+      .position({ x: 74, y: -25 })
+      .translate({ x: this.flyingStickX, y: this.flyingStickY })
+      .rotate({ angle: this.flyingStickRotate })
+      .opacity(this.flyingStickOpacity)
+      .scale({ x: this.revealingStickScale, y: this.revealingStickScale })
+    }
+    .alignItems(HorizontalAlign.Center)
+    .borderRadius(10)
+    .translate({ x: this.tubeShakeOffset })
+    .animation({ duration: 70, curve: Curve.EaseInOut })
+  }
+
+  @Builder
+  buildDrawButton() {
+    Button($r("app.string.draw_button"))
+      .fontSize($r("app.float.font_size_button"))
+      .fontWeight(FontWeight.Medium)
+      .fontColor($r("app.color.color_text_primary"))
+      .height(50)
+      .borderRadius(25)
+      .linearGradient({
+        direction: GradientDirection.Top,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 1]
+        ]
+      })
+      .border({ width: 1.5, color: $r("app.color.color_gold") })
+      .shadow({ radius: 10, color: $r("app.color.color_shadow_button"), offsetY: 3 })
+      .enabled(this.viewModel.isIdle())
+      .opacity(this.viewModel.isIdle() ? 1 : 0.5)
+      .onClick(() => { this.onDraw(); })
+  }
+
+  @Builder
+  buildResultCard() {
+    Column() {
+      Column() {
+        Text(this.viewModel.result!.level)
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
+          .fontColor("#FFFFFF")
+          .padding({ left: 28, right: 28, top: 8, bottom: 8 })
+          .borderRadius(10)
+          .linearGradient({
+            direction: GradientDirection.Right,
+            colors: [
+              [this.viewModel.result!.color, 0],
+              [this.viewModel.result!.color + "CC", 1]
+            ]
+          })
+          .shadow({ radius: 6, color: this.viewModel.result!.color + "40", offsetY: 2 })
+
+        Text(this.viewModel.result!.text)
+          .fontSize(15)
+          .fontColor($r("app.color.color_text_primary"))
+          .textAlign(TextAlign.Center)
+          .lineHeight(28)
+          .width("100%")
+          .margin({ top: 16 })
+          .padding({ left: 8, right: 8 })
+
+        Text(this.viewModel.result!.blessing)
+          .fontSize(13)
+          .fontColor($r("app.color.color_gold_dark"))
+          .fontWeight(FontWeight.Medium)
+          .letterSpacing(2)
+          .textAlign(TextAlign.Center)
+          .width("100%")
+          .margin({ top: 14 })
+      }
+      .width("90%")
+      .padding({ top: 22, bottom: 22, left: 20, right: 20 })
+      .borderRadius(16)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 0.5],
+          ["#F5EDDF", 1]
+        ]
+      })
+      .border({ width: 1, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 20, color: "#1A000000", offsetY: 6 })
+      .opacity(this.resultCardOpacity)
+      .scale({ x: this.resultCardScale, y: this.resultCardScale })
+      .translate({ y: this.resultCardTranslateY })
+
+      Button($r("app.string.retry_button"))
+        .fontSize(15)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r("app.color.color_accent"))
+        .height(46)
+        .borderRadius(23)
+        .backgroundColor($r("app.color.color_card_bg"))
+        .border({ width: 1, color: $r("app.color.color_gold") })
+        .margin({ top: 18 })
+        .shadow({ radius: 6, color: "#12000000", offsetY: 2 })
+        .onClick(() => { this.onRetry(); })
+    }
+    .alignItems(HorizontalAlign.Center)
+  }
+}
+/**
+ * @file Index页 - 备用页面（主入口为MainPage）
+ * @author
+ */
+@ComponentV2
+struct Index {
+  build() {
+    Column() {
+      Text($r("app.string.app_title"))
+        .fontSize($r("app.float.font_size_hero"))
+        .fontWeight(FontWeight.Bold)
+        .fontColor($r("app.color.color_accent"))
+    }
+    .width("100%")
+    .height("100%")
+    .justifyContent(FlexAlign.Center)
+    .alignItems(HorizontalAlign.Center)
+    .backgroundColor($r("app.color.bg_primary"))
+  }
+}
+/**
+ * @file 主页面 - 底部Tab导航容器（含隐私政策弹窗）
+ * @author
+ */
+import { FortuneDrawContent } from "./FortuneDrawContent";
+import { WishContent } from "./WishContent";
+import { MineContent } from "./MineContent";
+import { IndexViewModel } from "../viewmodel/IndexViewModel";
+import { WishViewModel } from "../viewmodel/WishViewModel";
+import { MineViewModel } from "../viewmodel/MineViewModel";
+import { DatabaseService } from "../service/DatabaseService";
+import { preferences } from "@kit.ArkData";
+import { common } from "@kit.AbilityKit";
+
+const PREF_NAME: string = "temple_fortune_prefs";
+const PRIVACY_KEY: string = "privacy_accepted";
+
+@Entry
+@ComponentV2
+export struct MainPage {
+  @Local currentTab: number = 0;
+  @Local fortuneViewModel: IndexViewModel = new IndexViewModel();
+  @Local wishViewModel: WishViewModel = new WishViewModel();
+  @Local mineViewModel: MineViewModel = new MineViewModel();
+  @Local privacyAccepted: boolean = false;
+  @Local privacyChecked: boolean = false;
+  private appContext: common.UIAbilityContext | null = null;
+
+  async aboutToAppear(): Promise<void> {
+    // 检查隐私政策是否已被同意
+    try {
+      const context: common.UIAbilityContext =
+        getContext(this) as common.UIAbilityContext;
+      this.appContext = context;
+      const prefs: preferences.Preferences =
+        await preferences.getPreferences(context, PREF_NAME);
+      const accepted: boolean =
+        (prefs.getSync(PRIVACY_KEY, false) as boolean) === true;
+      this.privacyAccepted = accepted;
+      // 如果已同意隐私，需要在这里初始化数据库（首次同意走 onPrivacyAgree 分支）
+      if (this.privacyAccepted && this.appContext !== null) {
+        await DatabaseService.init(this.appContext);
+      }
+    } catch (e) {
+      this.privacyAccepted = false;
+    }
+    this.privacyChecked = true;
+  }
+
+  async onPrivacyAgree(): Promise<void> {
+    // 持久化同意状态
+    try {
+      if (this.appContext !== null) {
+        const prefs: preferences.Preferences =
+          await preferences.getPreferences(this.appContext, PREF_NAME);
+        await prefs.put(PRIVACY_KEY, true);
+        await prefs.flush();
+      }
+    } catch (e) {
+      // 即使持久化失败也允许进入
+    }
+
+    // 同意后初始化数据库
+    try {
+      if (this.appContext !== null) {
+        await DatabaseService.init(this.appContext);
+      }
+    } catch (e) {
+      // DB init failure is non-fatal
+    }
+
+    this.privacyAccepted = true;
+  }
+
+  onPrivacyDisagree(): void {
+    // 不同意则退出应用
+    try {
+      if (this.appContext !== null) {
+        this.appContext.terminateSelf();
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  build() {
+    Column() {
+      if (!this.privacyChecked) {
+        // 加载中状态
+        Column() {
+          Text("加载中…")
+            .fontSize(16)
+            .fontColor($r("app.color.color_text_tertiary"))
+        }
+        .width("100%")
+        .height("100%")
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .backgroundColor($r("app.color.bg_primary"))
+      } else if (!this.privacyAccepted) {
+        // 隐私政策弹窗
+        this.buildPrivacyOverlay()
+      } else {
+        // 正常内容区
+        Column() {
+          Column() {
+            if (this.currentTab === 0) {
+              FortuneDrawContent({
+                viewModel: this.fortuneViewModel,
+                privacyAccepted: this.privacyAccepted
+              })
+            } else if (this.currentTab === 1) {
+              WishContent({ viewModel: this.wishViewModel })
+            } else {
+              MineContent({ viewModel: this.mineViewModel })
+            }
+          }
+          .width("100%")
+          .layoutWeight(1)
+
+          this.buildBottomNav()
+        }
+        .width("100%")
+        .height("100%")
+        .backgroundColor($r("app.color.bg_primary"))
+      }
+    }
+    .width("100%")
+    .height("100%")
+    .backgroundColor($r("app.color.bg_primary"))
+  }
+
+  @Builder
+  buildPrivacyOverlay() {
+    Stack() {
+      Column() {
+        // 隐私政策卡片
+        Column() {
+          // 标题
+          Text("隐私政策与用户协议")
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r("app.color.color_text_primary"))
+            .margin({ bottom: 6 })
+
+          // 装饰线
+          Row() {
+            Column().width(40).height(1)
+              .backgroundColor($r("app.color.color_gold")).opacity(0.3)
+            Column().width(12)
+            Column().width(40).height(1)
+              .backgroundColor($r("app.color.color_gold")).opacity(0.3)
+          }
+          .justifyContent(FlexAlign.Center)
+          .margin({ bottom: 16 })
+
+          // 隐私政策正文（可滚动）
+          Scroll() {
+            Column() {
+              Text("更新日期：2026年7月9日\n生效日期：2026年7月9日")
+                .fontSize(11)
+                .fontColor($r("app.color.color_text_tertiary"))
+                .margin({ bottom: 12 })
+
+              Text(
+                "欢迎使用庙签！我们深知个人信息对您的重要性，并会尽全力保护您的个人信息安全。" +
+                "本隐私政策旨在向您说明我们如何收集、使用和保护您的个人信息。请您在使用本应用前仔细阅读并理解本隐私政策。\n\n" +
+                "一、我们收集的信息\n" +
+                "庙签是一款纯本地运行的应用程序，我们不收集、不存储、不上传您的任何个人信息到远程服务器。" +
+                "应用内的所有数据（包括签文记录、许愿内容、个人偏好设置等）均仅存储在您的设备本地。\n" +
+                "为提供摇一摇抽签功能，本应用会使用您设备的加速度传感器数据。" +
+                "传感器数据仅用于实时检测摇动动作以触发抽签动画，不会被存储或传输。\n" +
+                "为提供个性化头像功能，在您主动选择从相册选取图片时，本应用会访问您的相册。" +
+                "照片仅用于本地头像显示，不会上传至任何服务器。\n" +
+                "为提供振动反馈功能，本应用会调用设备振动马达。" +
+                "此功能仅用于增强交互体验，不涉及任何数据收集。\n\n" +
+                "二、信息的存储\n" +
+                "本应用所有数据均存储在您的设备本地数据库中，我们不会将您的数据上传至任何远程服务器。" +
+                "您可以随时在应用内删除您的数据。卸载应用将清除所有本地数据。\n\n" +
+                "三、第三方服务\n" +
+                "本应用不集成任何第三方SDK，不嵌入任何第三方广告，不进行任何数据统计或用户行为分析。" +
+                "本应用是纯本地化应用，不会与任何第三方共享您的信息。\n\n" +
+                "四、您的权利\n" +
+                "您可以随时查看、修改、删除应用内的所有数据。" +
+                "如果您对本隐私政策有任何疑问，请联系我们。\n\n" +
+                "五、隐私政策的更新\n" +
+                "我们可能会适时更新本隐私政策。更新后的隐私政策将在应用内公布。" +
+                "请您定期查看本隐私政策以了解最新内容。\n\n" +
+                "六、联系我们\n" +
+                "如果您对本隐私政策或个人信息保护有任何疑问，请通过以下方式联系我们：\n" +
+                "邮箱：liu2305814584@163.com"
+              )
+                .fontSize(13)
+                .fontColor($r("app.color.color_text_secondary"))
+                .lineHeight(22)
+                .width("100%")
+            }
+            .width("100%")
+            .alignItems(HorizontalAlign.Start)
+          }
+          .width("100%")
+          .constraintSize({ maxHeight: "50%" })
+          .scrollBar(BarState.Off)
+
+          // 分隔
+          Column()
+            .width("80%")
+            .height(0.5)
+            .backgroundColor($r("app.color.color_gold"))
+            .opacity(0.2)
+            .margin({ top: 14, bottom: 16 })
+
+          // 按钮区域
+          Row() {
+            Button("不同意并退出")
+              .layoutWeight(1)
+              .height(44)
+              .fontSize(15)
+              .backgroundColor($r("app.color.bg_warm_mid"))
+              .fontColor($r("app.color.color_text_secondary"))
+              .border({ width: 1, color: $r("app.color.color_border_light") })
+              .borderRadius(22)
+              .onClick(() => { this.onPrivacyDisagree(); })
+
+            Button("同意并继续")
+              .layoutWeight(1)
+              .height(44)
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .linearGradient({
+                direction: GradientDirection.Top,
+                colors: [
+                  [$r("app.color.color_btn_red_mid"), 0],
+                  [$r("app.color.color_btn_red_bottom"), 1]
+                ]
+              })
+              .fontColor($r("app.color.color_text_on_dark"))
+              .borderRadius(22)
+              .margin({ left: 16 })
+              .onClick(() => { this.onPrivacyAgree(); })
+          }
+          .width("100%")
+          .justifyContent(FlexAlign.SpaceBetween)
+        }
+        .width("88%")
+        .padding({ top: 22, bottom: 20, left: 22, right: 22 })
+        .borderRadius(14)
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [
+            [$r("app.color.color_card_bg"), 0],
+            [$r("app.color.bg_warm_mid"), 1]
+          ]
+        })
+        .border({ width: 1, color: $r("app.color.color_border_gold") })
+        .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+      }
+      .width("100%")
+      .height("100%")
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+    }
+    .width("100%")
+    .height("100%")
+    .backgroundColor($r("app.color.bg_primary"))
+  }
+
+  @Builder
+  buildBottomNav() {
+    Column() {
+      Column()
+        .width("55%")
+        .height(1)
+        .backgroundColor($r("app.color.color_gold"))
+        .opacity(0.4)
+        .borderRadius(0.5)
+
+      Row() {
+        this.buildTabItem(0, $r("app.string.tab_fortune_icon"), $r("app.string.tab_fortune"))
+        this.buildTabItem(1, $r("app.string.tab_wish_icon"), $r("app.string.tab_wish"))
+        this.buildTabItem(2, $r("app.string.tab_mine_icon"), $r("app.string.tab_mine"))
+      }
+      .width("100%")
+      .height($r("app.float.nav_height"))
+    }
+    .width("100%")
+    .linearGradient({
+      direction: GradientDirection.Top,
+      colors: [
+        [$r("app.color.color_card_bg"), 0],
+        [$r("app.color.bg_warm_mid"), 1]
+      ]
+    })
+    .shadow({ radius: 14, color: "#12000000", offsetY: -3 })
+  }
+
+  @Builder
+  buildTabItem(index: number, icon: ResourceStr, label: ResourceStr) {
+    Column() {
+      if (this.currentTab === index) {
+        Column()
+          .width(36)
+          .height(3)
+          .borderRadius(1.5)
+          .backgroundColor($r("app.color.color_gold_dark"))
+          .shadow({ radius: 6, color: "#50B8860B" })
+          .margin({ bottom: 4 })
+          .animation({ duration: 250, curve: Curve.EaseOut })
+      } else {
+        Column()
+          .width(36)
+          .height(3)
+          .borderRadius(1.5)
+          .backgroundColor(Color.Transparent)
+          .margin({ bottom: 4 })
+      }
+
+      Text(icon)
+        .fontSize($r("app.float.font_size_icon_md"))
+        .fontWeight(this.currentTab === index ? FontWeight.Bold : FontWeight.Normal)
+        .fontColor(this.currentTab === index ?
+          $r("app.color.color_accent") : $r("app.color.color_text_tertiary"))
+        .scale({ x: this.currentTab === index ? 1.1 : 1, y: this.currentTab === index ? 1.1 : 1 })
+        .animation({ duration: 200, curve: Curve.EaseOut })
+
+      Text(label)
+        .fontSize($r("app.float.font_size_tab"))
+        .fontColor(this.currentTab === index ?
+          $r("app.color.color_accent") : $r("app.color.color_text_tertiary"))
+        .margin({ top: 2 })
+    }
+    .layoutWeight(1)
+    .height("100%")
+    .justifyContent(FlexAlign.Center)
+    .alignItems(HorizontalAlign.Center)
+    .onClick(() => {
+      if (this.currentTab !== index) {
+        this.currentTab = index;
+        if (index === 1) {
+          this.wishViewModel.loadWishes();
+        } else if (index === 2) {
+          this.mineViewModel.loadData();
+        }
+      }
+    })
+  }
+}
+/**
+ * @file 个人中心页面 - 签筒管理、抽签历史、用户信息（古典寺庙+新国潮融合风格）
+ * @author
+ */
+import { MineViewModel, AVATAR_COLORS } from "../viewmodel/MineViewModel";
+import { FortuneModel } from "../model/FortuneModel";
+import { HistoryModel } from "../model/HistoryModel";
+import { photoAccessHelper } from "@kit.MediaLibraryKit";
+
+const LEVEL_OPTIONS: string[] = ["上上签", "上吉签", "中吉签", "中平签", "下下签"];
+const COLOR_OPTIONS: string[] = ["#C59B3C", "#D4A017", "#5B8C5A", "#8B7D72", "#999999"];
+
+@ComponentV2
+export struct MineContent {
+  @Param viewModel: MineViewModel = new MineViewModel();
+
+  aboutToAppear(): void {
+    this.viewModel.loadData();
+  }
+
+  build() {
+    Stack() {
+      Scroll() {
+        Column() {
+          this.buildUserCard();
+          this.buildFortunePoolSection();
+          if (this.viewModel.fortuneBatchMode) {
+            this.buildBatchBar("fortune");
+          }
+          this.buildHistorySection();
+          if (this.viewModel.historyBatchMode) {
+            this.buildBatchBar("history");
+          }
+          this.buildFeedbackSection();
+          Column().height(28)
+        }
+        .width("100%")
+        .padding({ left: $r("app.float.space_md"), right: $r("app.float.space_md") })
+      }
+      .width("100%")
+      .height("100%")
+
+      // 弹窗层
+      if (this.viewModel.showNicknameModal) {
+        this.buildEditModal("nickname");
+      }
+      if (this.viewModel.showSignatureModal) {
+        this.buildEditModal("signature");
+      }
+      if (this.viewModel.showAvatarChoice) {
+        this.buildAvatarChoiceModal();
+      }
+      if (this.viewModel.showAvatarPicker) {
+        this.buildAvatarPickerModal();
+      }
+      if (this.viewModel.showFortuneModal) {
+        this.buildFortuneFormModal();
+      }
+      if (this.viewModel.showNoteModal) {
+        this.buildNoteModal();
+      }
+      if (this.viewModel.showFortuneDeleteConfirm) {
+        this.buildConfirmDialog(
+          $r("app.string.mine_confirm_delete_fortune"),
+          () => { this.viewModel.confirmDeleteFortune(); },
+          () => { this.viewModel.hideFortuneDeleteConfirm(); }
+        );
+      }
+      if (this.viewModel.showHistoryDeleteConfirm) {
+        this.buildConfirmDialog(
+          $r("app.string.mine_confirm_delete_history"),
+          () => { this.viewModel.confirmDeleteHistory(); },
+          () => { this.viewModel.hideHistoryDeleteConfirm(); }
+        );
+      }
+    }
+    .width("100%")
+    .height("100%")
+  }
+
+  // ==================== 用户卡片 ====================
+
+  @Builder
+  buildUserCard() {
+    Column() {
+      Row() {
+        // 头像 - 点击选择照片或配色
+        Stack() {
+          if (this.viewModel.avatarUri.length > 0) {
+            Image(this.viewModel.avatarUri)
+              .width($r("app.float.avatar_size"))
+              .height($r("app.float.avatar_size"))
+              .borderRadius(38)
+              .objectFit(ImageFit.Cover)
+          } else {
+            Column() {
+              Text(this.viewModel.nickname.charAt(0))
+                .fontSize($r("app.float.font_size_icon_lg"))
+                .fontWeight(FontWeight.Bold)
+                .fontColor($r("app.color.color_text_on_dark"))
+            }
+            .width($r("app.float.avatar_size"))
+            .height($r("app.float.avatar_size"))
+            .borderRadius(38)
+            .linearGradient({
+              direction: GradientDirection.Top,
+              colors: [
+                [this.viewModel.getAvatarColors()[0], 0],
+                [this.viewModel.getAvatarColors()[1], 0.5],
+                [this.viewModel.getAvatarColors()[2], 1]
+              ]
+            })
+            .justifyContent(FlexAlign.Center)
+            .alignItems(HorizontalAlign.Center)
+          }
+        }
+        .width($r("app.float.avatar_size"))
+        .height($r("app.float.avatar_size"))
+        .borderRadius(38)
+        .border({ width: 2, color: "#FFD70040" })
+        .shadow({ radius: 14, color: "#50B8860B", offsetY: 2 })
+        .clip(true)
+        .onClick(() => { this.viewModel.showAvatarChoice = true; })
+
+        Column() {
+          Row() {
+            Text(this.viewModel.nickname)
+              .fontSize($r("app.float.font_size_title"))
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r("app.color.color_text_on_dark"))
+
+            Text("✎")
+              .fontSize(12)
+              .fontColor("#FFF8E7")
+              .opacity(0.85)
+              .margin({ left: 8 })
+              .onClick(() => { this.viewModel.openNicknameModal(); })
+          }
+          // 可编辑签名
+          Row() {
+            Text(this.viewModel.signature)
+              .fontSize($r("app.float.font_size_small"))
+              .fontColor("#FFF2DC")
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .constraintSize({ maxWidth: "70%" })
+
+            Text("✎")
+              .fontSize(12)
+              .fontColor("#FFF8E7")
+              .opacity(0.85)
+              .margin({ left: 8 })
+              .onClick(() => { this.viewModel.openSignatureModal(); })
+          }
+          .margin({ top: 4 })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .margin({ left: 16 })
+        .layoutWeight(1)
+      }
+      .width("100%")
+      .padding($r("app.float.space_lg"))
+
+    }
+    .width("100%")
+    .borderRadius($r("app.float.border_radius_lg"))
+    .linearGradient({
+      direction: GradientDirection.Right,
+      colors: [
+        ["#C49B6C", 0],
+        ["#B8895A", 0.3],
+        ["#A87848", 0.6],
+        ["#966838", 1]
+      ]
+    })
+    .shadow({ radius: 18, color: "#408B1A1A", offsetY: 4 })
+    .margin({ top: 14, bottom: $r("app.float.space_section") })
+  }
+
+  // ==================== 签筒管理 ====================
+
+  @Builder
+  buildFortunePoolSection() {
+    Column() {
+      Row() {
+        Column() {
+          Text($r("app.string.mine_fortune_pool"))
+            .fontSize($r("app.float.font_size_subtitle"))
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r("app.color.color_text_primary"))
+          Text($r("app.string.mine_fortune_count", this.viewModel.fortunes.length))
+            .fontSize($r("app.float.font_size_small"))
+            .fontColor($r("app.color.color_text_tertiary"))
+            .margin({ top: 2 })
+        }
+        Blank()
+        if (this.viewModel.fortunes.length > 0) {
+          Button(this.viewModel.fortuneBatchMode ? "取消" : "批量删除")
+            .fontSize($r("app.float.font_size_small"))
+            .height($r("app.float.button_height_sm"))
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_text_secondary"))
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .borderRadius(16)
+            .padding({ left: 12, right: 12 })
+            .margin({ right: 8 })
+            .onClick(() => { this.viewModel.toggleFortuneBatchMode(); })
+        }
+        Button($r("app.string.mine_add_fortune"))
+          .fontSize($r("app.float.font_size_small"))
+          .height($r("app.float.button_height_sm"))
+          .backgroundColor($r("app.color.color_accent"))
+          .fontColor($r("app.color.color_text_on_dark"))
+          .fontWeight(FontWeight.Medium)
+          .borderRadius(16)
+          .padding({ left: 16, right: 16 })
+          .shadow({ radius: 6, color: "#308B1A1A", offsetY: 2 })
+          .onClick(() => { this.viewModel.openAddFortuneModal(); })
+      }
+      .width("100%")
+      .margin({ bottom: 12 })
+
+      if (this.viewModel.fortunes.length === 0) {
+        Text($r("app.string.mine_fortune_empty"))
+          .fontSize($r("app.float.font_size_caption"))
+          .fontColor($r("app.color.color_text_tertiary"))
+          .width("100%")
+          .textAlign(TextAlign.Center)
+          .padding({ top: 28, bottom: 28 })
+      } else {
+        List() {
+          ForEach(this.viewModel.fortunes, (fortune: FortuneModel) => {
+            ListItem() {
+              this.buildFortuneCard(fortune);
+            }
+          })
+        }
+        .width("100%")
+        .constraintSize({ maxHeight: 320 })
+      }
+    }
+    .width("100%")
+    .padding($r("app.float.space_card_padding"))
+    .borderRadius($r("app.float.border_radius_lg"))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [
+        [$r("app.color.color_card_bg"), 0],
+        [$r("app.color.bg_warm_mid"), 1]
+      ]
+    })
+    .border({ width: 0.5, color: $r("app.color.color_border_gold") })
+    .shadow({ radius: 8, color: $r("app.color.color_shadow_card"), offsetY: 2 })
+    .margin({ bottom: $r("app.float.space_md") })
+  }
+
+  @Builder
+  buildFortuneCard(fortune: FortuneModel) {
+    Row() {
+      // 批量模式下的勾选框
+      if (this.viewModel.fortuneBatchMode) {
+        Column() {
+          Text(this.viewModel.isFortuneSelected(fortune.id) ? "✓" : "")
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r("app.color.color_text_on_dark"))
+        }
+        .width(24)
+        .height(24)
+        .borderRadius(12)
+        .border({ width: 2, color: this.viewModel.isFortuneSelected(fortune.id) ?
+          $r("app.color.color_accent") : $r("app.color.color_border_light") })
+        .backgroundColor(this.viewModel.isFortuneSelected(fortune.id) ?
+          $r("app.color.color_accent") : Color.Transparent)
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .margin({ right: 10 })
+      }
+
+      // 签等标签
+      Text(fortune.level)
+        .fontSize($r("app.float.font_size_small"))
+        .fontWeight(FontWeight.Bold)
+        .fontColor($r("app.color.color_text_on_dark"))
+        .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+        .borderRadius($r("app.float.border_radius_sm"))
+        .backgroundColor(fortune.color)
+        .shadow({ radius: 3, color: fortune.color + "40", offsetY: 1 })
+
+      Column() {
+        Text(fortune.text.split("\n")[0])
+          .fontSize($r("app.float.font_size_caption"))
+          .fontColor($r("app.color.color_text_primary"))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(`权重 ${fortune.weight}`)
+          .fontSize(10)
+          .fontColor($r("app.color.color_text_tertiary"))
+          .margin({ top: 2 })
+      }
+      .layoutWeight(1)
+      .padding({ left: 12, right: 8 })
+      .alignItems(HorizontalAlign.Start)
+
+      if (!this.viewModel.fortuneBatchMode) {
+        Button($r("app.string.mine_edit_btn"))
+          .fontSize(11)
+          .height(30)
+          .backgroundColor($r("app.color.color_card_bg"))
+          .fontColor($r("app.color.color_text_secondary"))
+          .border({ width: 1, color: $r("app.color.color_border_light") })
+          .borderRadius(12)
+          .padding({ left: 12, right: 12 })
+          .constraintSize({ minWidth: 44 })
+          .onClick(() => { this.viewModel.openEditFortuneModal(fortune); })
+
+        Button($r("app.string.mine_delete_btn"))
+          .fontSize(11)
+          .height(30)
+          .backgroundColor($r("app.color.color_card_bg"))
+          .fontColor($r("app.color.color_danger"))
+          .border({ width: 1, color: $r("app.color.color_danger_border") })
+          .borderRadius(12)
+          .padding({ left: 12, right: 12 })
+          .constraintSize({ minWidth: 44 })
+          .margin({ left: 6 })
+          .onClick(() => { this.viewModel.showFortuneDeleteConfirmDialog(fortune); })
+      }
+    }
+    .width("100%")
+    .padding({ top: 10, bottom: 10 })
+    .onClick(() => {
+      if (this.viewModel.fortuneBatchMode) {
+        this.viewModel.toggleFortuneSelection(fortune.id);
+      }
+    })
+  }
+
+  // ==================== 抽签历史 ====================
+
+  @Builder
+  buildBatchBar(type: string) {
+    Row() {
+      Text(`已选 ${type === "fortune" ? this.viewModel.selectedFortuneIds.length :
+        this.viewModel.selectedHistoryIds.length} 项`)
+        .fontSize($r("app.float.font_size_caption"))
+        .fontColor($r("app.color.color_text_secondary"))
+
+      Blank()
+
+      Button("删除选中")
+        .fontSize($r("app.float.font_size_small"))
+        .height(34)
+        .backgroundColor($r("app.color.color_danger"))
+        .fontColor($r("app.color.color_text_on_dark"))
+        .fontWeight(FontWeight.Bold)
+        .borderRadius(15)
+        .padding({ left: 16, right: 16 })
+        .enabled(type === "fortune" ?
+          this.viewModel.selectedFortuneIds.length > 0 :
+          this.viewModel.selectedHistoryIds.length > 0)
+        .opacity(type === "fortune" ?
+          (this.viewModel.selectedFortuneIds.length > 0 ? 1 : 0.4) :
+          (this.viewModel.selectedHistoryIds.length > 0 ? 1 : 0.4))
+        .onClick(() => {
+          if (type === "fortune") {
+            this.viewModel.batchDeleteFortunes();
+          } else {
+            this.viewModel.batchDeleteHistories();
+          }
+        })
+    }
+    .width("100%")
+    .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+    .borderRadius(12)
+    .backgroundColor($r("app.color.color_card_bg"))
+    .border({ width: 1, color: $r("app.color.color_border_gold") })
+    .margin({ bottom: 14 })
+  }
+
+  @Builder
+  buildHistorySection() {
+    Column() {
+      Row() {
+        Text($r("app.string.mine_draw_history"))
+          .fontSize($r("app.float.font_size_subtitle"))
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r("app.color.color_text_primary"))
+        Blank()
+        if (this.viewModel.historyList.length > 0) {
+          Button(this.viewModel.historyBatchMode ? "取消" : "批量删除")
+            .fontSize($r("app.float.font_size_small"))
+            .height(28)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_text_secondary"))
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .borderRadius(14)
+            .padding({ left: 10, right: 10 })
+            .margin({ right: 8 })
+            .onClick(() => { this.viewModel.toggleHistoryBatchMode(); })
+        }
+        Text($r("app.string.mine_history_count", this.viewModel.historyList.length))
+          .fontSize($r("app.float.font_size_small"))
+          .fontColor($r("app.color.color_text_tertiary"))
+      }
+      .width("100%")
+      .margin({ bottom: 12 })
+
+      if (this.viewModel.historyList.length === 0) {
+        Text($r("app.string.mine_history_empty"))
+          .fontSize($r("app.float.font_size_caption"))
+          .fontColor($r("app.color.color_text_tertiary"))
+          .width("100%")
+          .textAlign(TextAlign.Center)
+          .padding({ top: 28, bottom: 28 })
+      } else {
+        List() {
+          ForEach(this.viewModel.historyList, (history: HistoryModel) => {
+            ListItem() {
+              this.buildHistoryCard(history);
+            }
+          })
+        }
+        .width("100%")
+        .constraintSize({ maxHeight: 420 })
+      }
+    }
+    .width("100%")
+    .padding($r("app.float.space_card_padding"))
+    .borderRadius($r("app.float.border_radius_lg"))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [
+        [$r("app.color.color_card_bg"), 0],
+        [$r("app.color.bg_warm_mid"), 1]
+      ]
+    })
+    .border({ width: 0.5, color: $r("app.color.color_border_gold") })
+    .shadow({ radius: 8, color: $r("app.color.color_shadow_card"), offsetY: 2 })
+  }
+
+  @Builder
+  buildHistoryCard(history: HistoryModel) {
+    Column() {
+      Row() {
+        // 批量模式下的勾选框
+        if (this.viewModel.historyBatchMode) {
+          Column() {
+            Text(this.viewModel.isHistorySelected(history.id) ? "✓" : "")
+              .fontSize(14)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r("app.color.color_text_on_dark"))
+          }
+          .width(24)
+          .height(24)
+          .borderRadius(12)
+          .border({ width: 2, color: this.viewModel.isHistorySelected(history.id) ?
+            $r("app.color.color_accent") : $r("app.color.color_border_light") })
+          .backgroundColor(this.viewModel.isHistorySelected(history.id) ?
+            $r("app.color.color_accent") : Color.Transparent)
+          .justifyContent(FlexAlign.Center)
+          .alignItems(HorizontalAlign.Center)
+          .margin({ right: 10 })
+        }
+
+        // 签等 chip
+        Text(history.level)
+          .fontSize($r("app.float.font_size_small"))
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r("app.color.color_text_on_dark"))
+          .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+          .borderRadius($r("app.float.border_radius_sm"))
+          .backgroundColor(history.color)
+          .shadow({ radius: 3, color: history.color + "30", offsetY: 1 })
+
+        Text(history.createdAt)
+          .fontSize($r("app.float.font_size_small"))
+          .fontColor($r("app.color.color_text_tertiary"))
+          .margin({ left: 10 })
+
+        Blank()
+
+        if (!this.viewModel.historyBatchMode) {
+          Button($r("app.string.mine_note_btn"))
+            .fontSize(11)
+            .height(30)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_gold_dark"))
+            .border({ width: 1, color: $r("app.color.color_gold") })
+            .borderRadius(12)
+            .padding({ left: 12, right: 12 })
+            .constraintSize({ minWidth: 44 })
+            .onClick(() => { this.viewModel.openNoteModal(history); })
+
+          Button($r("app.string.mine_delete_btn"))
+            .fontSize(11)
+            .height(30)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_danger"))
+            .border({ width: 1, color: $r("app.color.color_danger_border") })
+            .borderRadius(12)
+            .padding({ left: 12, right: 12 })
+            .constraintSize({ minWidth: 44 })
+            .margin({ left: 6 })
+            .onClick(() => { this.viewModel.showHistoryDeleteConfirmDialog(history); })
+        }
+      }
+      .width("100%")
+      .onClick(() => {
+        if (this.viewModel.historyBatchMode) {
+          this.viewModel.toggleHistorySelection(history.id);
+        }
+      })
+
+      Text(history.text.split("\n")[0])
+        .fontSize($r("app.float.font_size_caption"))
+        .fontColor($r("app.color.color_text_primary"))
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .width("100%")
+        .margin({ top: 10 })
+
+      // 感悟区块
+      if (history.note.length > 0) {
+        Row() {
+          Column()
+            .width(3)
+            .height("100%")
+            .borderRadius(2)
+            .backgroundColor($r("app.color.color_gold"))
+          Column() {
+            Text($r("app.string.mine_note_label"))
+              .fontSize(10)
+              .fontColor($r("app.color.color_gold_dark"))
+              .fontWeight(FontWeight.Bold)
+              .margin({ bottom: 4 })
+            Text(history.note)
+              .fontSize($r("app.float.font_size_caption"))
+              .fontColor($r("app.color.color_text_primary"))
+              .lineHeight(20)
+          }
+          .padding({ left: 10 })
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+        }
+        .width("100%")
+        .padding({ top: 10, bottom: 4 })
+        .margin({ top: 8 })
+      }
+    }
+    .width("100%")
+    .padding({ top: 12, bottom: 12 })
+  }
+
+  // ==================== 昵称/签名编辑弹窗 ====================
+
+  @Builder
+  buildEditModal(type: string) {
+    Stack() {
+      Column() {
+        Column() {
+          Row() {
+            Text(type === "nickname" ? "修改昵称" : "修改签名")
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r("app.color.color_text_primary"))
+
+            Blank()
+
+            Column()
+              .width(36)
+              .height(1.5)
+              .backgroundColor($r("app.color.color_gold"))
+              .opacity(0.5)
+              .borderRadius(1)
+          }
+          .width("100%")
+          .alignItems(VerticalAlign.Center)
+          .margin({ bottom: 12 })
+
+          TextInput({
+            text: type === "nickname" ? this.viewModel.nicknameInput :
+              this.viewModel.signatureInput,
+            placeholder: type === "nickname" ? "输入昵称" : "输入签名"
+          })
+            .width("100%")
+            .height(44)
+            .fontSize($r("app.float.font_size_body"))
+            .backgroundColor($r("app.color.bg_primary"))
+            .borderRadius(8)
+            .padding({ left: 14, right: 14 })
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .onChange((value: string) => {
+              if (type === "nickname") {
+                this.viewModel.nicknameInput = value;
+              } else {
+                this.viewModel.signatureInput = value;
+              }
+            })
+            .margin({ bottom: 16 })
+
+          Row() {
+            Button($r("app.string.cancel"))
+              .layoutWeight(1)
+              .height(42)
+              .backgroundColor($r("app.color.color_card_bg"))
+              .fontColor($r("app.color.color_text_secondary"))
+              .border({ width: 1, color: $r("app.color.color_border_light") })
+              .borderRadius(18)
+              .onClick(() => {
+                if (type === "nickname") {
+                  this.viewModel.closeNicknameModal();
+                } else {
+                  this.viewModel.closeSignatureModal();
+                }
+              })
+
+            Button($r("app.string.save_btn"))
+              .layoutWeight(1)
+              .height(42)
+              .linearGradient({
+                direction: GradientDirection.Top,
+                colors: [
+                  [$r("app.color.color_btn_red_mid"), 0],
+                  [$r("app.color.color_btn_red_bottom"), 1]
+                ]
+              })
+              .fontColor($r("app.color.color_text_on_dark"))
+              .fontWeight(FontWeight.Bold)
+              .borderRadius(18)
+              .margin({ left: 12 })
+              .onClick(() => {
+                if (type === "nickname") {
+                  this.viewModel.submitNickname();
+                } else {
+                  this.viewModel.submitSignature();
+                }
+              })
+          }
+          .width("100%")
+        }
+        .width("88%")
+        .padding({ top: 16, bottom: 16, left: 18, right: 18 })
+        .borderRadius(14)
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [
+            [$r("app.color.color_card_bg"), 0],
+            [$r("app.color.bg_warm_mid"), 1]
+          ]
+        })
+        .border({ width: 1, color: $r("app.color.color_border_gold") })
+        .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+      }
+      .width("100%")
+      .height("100%")
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+      .backgroundColor($r("app.color.color_overlay_dark"))
+      .onClick(() => {
+        if (type === "nickname") {
+          this.viewModel.closeNicknameModal();
+        } else {
+          this.viewModel.closeSignatureModal();
+        }
+      })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .zIndex(97)
+  }
+
+  // ==================== 头像选择弹窗 ====================
+
+  async pickPhotoFromGallery(): Promise<void> {
+    try {
+      const photoPicker = new photoAccessHelper.PhotoViewPicker();
+      const result = await photoPicker.select({
+        MIMEType: photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE,
+        maxSelectNumber: 1
+      });
+      const uris: string[] = result.photoUris;
+      if (uris.length > 0) {
+        await this.viewModel.saveAvatarUri(uris[0]);
+      }
+    } catch (e) {
+      // user cancelled or error
+    }
+    this.viewModel.showAvatarChoice = false;
+  }
+
+  @Builder
+  buildAvatarChoiceModal() {
+    Stack() {
+      Column() {
+        Text("更换头像")
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r("app.color.color_text_primary"))
+          .margin({ bottom: 18 })
+
+        Button("从相册选择")
+          .width("100%")
+          .height(48)
+          .fontSize($r("app.float.font_size_body"))
+          .fontColor($r("app.color.color_text_on_dark"))
+          .linearGradient({
+            direction: GradientDirection.Top,
+            colors: [
+              [$r("app.color.color_btn_red_mid"), 0],
+              [$r("app.color.color_btn_red_bottom"), 1]
+            ]
+          })
+          .fontWeight(FontWeight.Bold)
+          .borderRadius(20)
+          .margin({ bottom: 10 })
+          .onClick(() => { this.pickPhotoFromGallery(); })
+
+        Button("选择配色")
+          .width("100%")
+          .height(48)
+          .fontSize($r("app.float.font_size_body"))
+          .backgroundColor($r("app.color.color_card_bg"))
+          .fontColor($r("app.color.color_text_secondary"))
+          .border({ width: 1, color: $r("app.color.color_border_light") })
+          .borderRadius(20)
+          .margin({ bottom: 10 })
+          .onClick(() => {
+            this.viewModel.showAvatarChoice = false;
+            this.viewModel.showAvatarPicker = true;
+          })
+
+        Button("取消")
+          .width("100%")
+          .height(40)
+          .backgroundColor(Color.Transparent)
+          .fontColor($r("app.color.color_text_tertiary"))
+          .fontSize($r("app.float.font_size_caption"))
+          .onClick(() => { this.viewModel.showAvatarChoice = false; })
+      }
+      .width("80%")
+      .padding({ top: 22, bottom: 16, left: 22, right: 22 })
+      .borderRadius(14)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 1]
+        ]
+      })
+      .border({ width: 1, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .alignContent(Alignment.Center)
+    .backgroundColor($r("app.color.color_overlay_dark"))
+    .zIndex(98)
+    .onClick(() => { this.viewModel.showAvatarChoice = false; })
+  }
+
+  // ==================== 配色选择弹窗 ====================
+
+  @Builder
+  buildAvatarPickerModal() {
+    Stack() {
+      Column() {
+        Text("选择头像配色")
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r("app.color.color_text_primary"))
+          .margin({ bottom: 14 })
+
+        // 色块网格 2行×3列
+        Column() {
+          ForEach([0, 1], (row: number) => {
+            Row() {
+              ForEach([0, 1, 2], (col: number) => {
+                Column() {
+                  if (this.viewModel.avatarColorIndex === row * 3 + col) {
+                    Text("✓")
+                      .fontSize(20)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor("#FFFFFF")
+                  }
+                }
+                .width(52)
+                .height(52)
+                .borderRadius(26)
+                .linearGradient({
+                  direction: GradientDirection.Top,
+                  colors: [
+                    [AVATAR_COLORS[row * 3 + col][0], 0],
+                    [AVATAR_COLORS[row * 3 + col][1], 0.5],
+                    [AVATAR_COLORS[row * 3 + col][2], 1]
+                  ]
+                })
+                .border({
+                  width: this.viewModel.avatarColorIndex === row * 3 + col ? 3 : 0,
+                  color: "#FFFFFF"
+                })
+                .shadow({ radius: 6, color: "#30000000", offsetY: 2 })
+                .justifyContent(FlexAlign.Center)
+                .alignItems(HorizontalAlign.Center)
+                .margin(col === 0 ? { right: 14 } : col === 1 ?
+                  { left: 7, right: 7 } : { left: 14 })
+                .onClick(() => {
+                  this.viewModel.saveAvatarColor(row * 3 + col);
+                })
+              })
+            }
+            .width("100%")
+            .justifyContent(FlexAlign.Center)
+            .margin({ bottom: 12 })
+          })
+        }
+        .margin({ bottom: 14 })
+
+        Button("关闭")
+          .height(40)
+          .width("100%")
+          .backgroundColor($r("app.color.color_card_bg"))
+          .fontColor($r("app.color.color_text_secondary"))
+          .border({ width: 1, color: $r("app.color.color_border_light") })
+          .borderRadius(18)
+          .onClick(() => { this.viewModel.showAvatarPicker = false; })
+      }
+      .width("82%")
+      .padding({ top: 20, bottom: 16, left: 20, right: 20 })
+      .borderRadius(14)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 1]
+        ]
+      })
+      .border({ width: 1, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .alignContent(Alignment.Center)
+    .backgroundColor($r("app.color.color_overlay_dark"))
+    .zIndex(99)
+    .onClick(() => { this.viewModel.showAvatarPicker = false; })
+  }
+
+  // ==================== 签文表单弹窗 ====================
+
+  @Builder
+  buildFortuneFormModal() {
+    Stack() {
+      Column() {
+        Scroll() {
+          Column() {
+            // 标题行：标题 + 右侧金线 → 横矩形风格
+            Row() {
+              Text(this.viewModel.editingFortune !== null ?
+                $r("app.string.mine_edit_fortune_title") :
+                $r("app.string.mine_add_fortune_title"))
+                .fontSize(18)
+                .fontWeight(FontWeight.Bold)
+                .fontColor($r("app.color.color_text_primary"))
+
+              Blank()
+
+              Column()
+                .width(36)
+                .height(1.5)
+                .backgroundColor($r("app.color.color_gold"))
+                .opacity(0.5)
+                .borderRadius(1)
+            }
+            .width("100%")
+            .alignItems(VerticalAlign.Center)
+            .margin({ bottom: 14 })
+
+            this.buildFormLabel($r("app.string.mine_fortune_level"))
+            Row() {
+              ForEach(LEVEL_OPTIONS, (level: string, index: number) => {
+                Text(level)
+                  .fontSize($r("app.float.font_size_small"))
+                  .fontWeight(this.viewModel.fortuneFormLevel === level ?
+                    FontWeight.Bold : FontWeight.Normal)
+                  .fontColor(this.viewModel.fortuneFormLevel === level ?
+                    $r("app.color.color_text_on_dark") : $r("app.color.color_text_primary"))
+                  .padding({ left: 12, right: 12, top: 5, bottom: 5 })
+                  .borderRadius(7)
+                  .backgroundColor(this.viewModel.fortuneFormLevel === level ?
+                    COLOR_OPTIONS[index] : $r("app.color.bg_primary"))
+                  .shadow(this.viewModel.fortuneFormLevel === level ?
+                    { radius: 5, color: COLOR_OPTIONS[index] + "40", offsetY: 2 } :
+                    { radius: 0, color: Color.Transparent })
+                  .margin({ right: 6 })
+                  .onClick(() => {
+                    this.viewModel.updateFortuneForm("level", level);
+                    this.viewModel.updateFortuneForm("color", COLOR_OPTIONS[index]);
+                  })
+              })
+            }
+            .width("100%")
+            .margin({ bottom: 10 })
+
+            this.buildFormLabel($r("app.string.mine_fortune_weight"))
+            TextInput({ text: this.viewModel.fortuneFormWeight })
+              .width("100%")
+              .height(38)
+              .fontSize($r("app.float.font_size_body"))
+              .type(InputType.Number)
+              .backgroundColor($r("app.color.bg_primary"))
+              .borderRadius(10)
+              .border({ width: 1, color: $r("app.color.color_border_light") })
+              .padding({ left: 14, right: 14 })
+              .onChange((value: string) => {
+                this.viewModel.updateFortuneForm("weight", value);
+              })
+              .margin({ bottom: 10 })
+
+            this.buildFormLabel($r("app.string.mine_fortune_text"))
+            TextArea({ text: this.viewModel.fortuneFormText,
+              placeholder: "输入签文内容..." })
+              .height(80)
+              .fontSize($r("app.float.font_size_body"))
+              .backgroundColor($r("app.color.bg_primary"))
+              .borderRadius(8)
+              .border({ width: 1, color: $r("app.color.color_border_light") })
+              .padding(12)
+              .onChange((value: string) => {
+                this.viewModel.updateFortuneForm("text", value);
+              })
+              .margin({ bottom: 10 })
+
+            this.buildFormLabel($r("app.string.mine_fortune_blessing"))
+            TextInput({ text: this.viewModel.fortuneFormBlessing,
+              placeholder: "输入祝福语..." })
+              .width("100%")
+              .height(38)
+              .fontSize($r("app.float.font_size_body"))
+              .backgroundColor($r("app.color.bg_primary"))
+              .borderRadius(8)
+              .border({ width: 1, color: $r("app.color.color_border_light") })
+              .padding({ left: 14, right: 14 })
+              .onChange((value: string) => {
+                this.viewModel.updateFortuneForm("blessing", value);
+              })
+              .margin({ bottom: 14 })
+
+            Row() {
+              Button($r("app.string.cancel"))
+                .layoutWeight(1)
+                .height(42)
+                .backgroundColor($r("app.color.color_card_bg"))
+                .fontColor($r("app.color.color_text_secondary"))
+                .border({ width: 1, color: $r("app.color.color_border_light") })
+                .borderRadius(18)
+                .onClick(() => { this.viewModel.closeFortuneModal(); })
+
+              Button($r("app.string.save_btn"))
+                .layoutWeight(1)
+                .height(42)
+                .linearGradient({
+                  direction: GradientDirection.Top,
+                  colors: [
+                    [$r("app.color.color_btn_red_mid"), 0],
+                    [$r("app.color.color_btn_red_bottom"), 1]
+                  ]
+                })
+                .fontColor($r("app.color.color_text_on_dark"))
+                .fontWeight(FontWeight.Bold)
+                .borderRadius(18)
+                .margin({ left: 12 })
+                .onClick(() => { this.viewModel.submitFortune(); })
+            }
+            .width("100%")
+          }
+          .width("100%")
+        }
+        .constraintSize({ maxHeight: "75%" })
+      }
+      .width("94%")
+      .padding({ top: 16, bottom: 16, left: 18, right: 18 })
+      .borderRadius(14)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 1]
+        ]
+      })
+      .border({ width: 1, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .alignContent(Alignment.Center)
+    .backgroundColor($r("app.color.color_overlay_dark"))
+    .zIndex(100)
+    .onClick(() => { this.viewModel.closeFortuneModal(); })
+  }
+
+  @Builder
+  buildFormLabel(label: ResourceStr) {
+    Text(label)
+      .fontSize($r("app.float.font_size_caption"))
+      .fontColor($r("app.color.color_text_secondary"))
+      .fontWeight(FontWeight.Medium)
+      .width("100%")
+      .margin({ bottom: 6 })
+  }
+
+  // ==================== 感悟编辑弹窗 ====================
+
+  @Builder
+  buildNoteModal() {
+    Stack() {
+      Column() {
+        // 标题 + 装饰线同行
+        Row() {
+          Text($r("app.string.mine_note_title"))
+            .fontSize(18)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r("app.color.color_text_primary"))
+
+          Blank()
+
+          Column()
+            .width(36)
+            .height(1.5)
+            .backgroundColor($r("app.color.color_gold"))
+            .opacity(0.5)
+            .borderRadius(1)
+        }
+        .width("100%")
+        .alignItems(VerticalAlign.Center)
+        .margin({ bottom: 12 })
+
+        TextArea({ text: this.viewModel.noteContent,
+          placeholder: $r("app.string.mine_note_placeholder") })
+          .height(80)
+          .fontSize($r("app.float.font_size_body"))
+          .backgroundColor($r("app.color.bg_primary"))
+          .borderRadius(8)
+          .border({ width: 1, color: $r("app.color.color_border_light") })
+          .padding(12)
+          .onChange((value: string) => { this.viewModel.updateNoteContent(value); })
+          .margin({ bottom: 14 })
+
+        Row() {
+          Button($r("app.string.cancel"))
+            .layoutWeight(1)
+            .height(42)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_text_secondary"))
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .borderRadius(18)
+            .onClick(() => { this.viewModel.closeNoteModal(); })
+
+          Button($r("app.string.save_btn"))
+            .layoutWeight(1)
+            .height(42)
+            .linearGradient({
+              direction: GradientDirection.Top,
+              colors: [
+                [$r("app.color.color_btn_red_mid"), 0],
+                [$r("app.color.color_btn_red_bottom"), 1]
+              ]
+            })
+            .fontColor($r("app.color.color_text_on_dark"))
+            .fontWeight(FontWeight.Bold)
+            .borderRadius(18)
+            .margin({ left: 12 })
+            .onClick(() => { this.viewModel.saveNote(); })
+        }
+        .width("100%")
+      }
+      .width("90%")
+      .padding({ top: 16, bottom: 16, left: 18, right: 18 })
+      .borderRadius(14)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 1]
+        ]
+      })
+      .border({ width: 1, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .alignContent(Alignment.Center)
+    .backgroundColor($r("app.color.color_overlay_dark"))
+    .zIndex(101)
+    .onClick(() => { this.viewModel.closeNoteModal(); })
+  }
+
+  // ==================== 通用确认弹窗 ====================
+
+  @Builder
+  buildConfirmDialog(message: ResourceStr, onConfirm: () => void, onCancel: () => void) {
+    Stack() {
+      Column() {
+        // 左金线 + 文字 + 右金线 = 横矩形标题行
+        Row() {
+          Column().width(28).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.3)
+          Text(message)
+            .fontSize($r("app.float.font_size_body"))
+            .fontColor($r("app.color.color_text_primary"))
+            .textAlign(TextAlign.Center)
+            .layoutWeight(1)
+          Column().width(28).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.3)
+        }
+        .width("100%")
+        .alignItems(VerticalAlign.Center)
+        .margin({ bottom: 18 })
+
+        Row() {
+          Button($r("app.string.cancel"))
+            .layoutWeight(1)
+            .height(42)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_text_secondary"))
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .borderRadius(18)
+            .onClick(onCancel)
+
+          Button($r("app.string.confirm"))
+            .layoutWeight(1)
+            .height(42)
+            .linearGradient({
+              direction: GradientDirection.Top,
+              colors: [
+                [$r("app.color.color_btn_red_mid"), 0],
+                [$r("app.color.color_btn_red_bottom"), 1]
+              ]
+            })
+            .fontColor($r("app.color.color_text_on_dark"))
+            .fontWeight(FontWeight.Bold)
+            .borderRadius(18)
+            .margin({ left: 12 })
+            .onClick(onConfirm)
+        }
+        .width("100%")
+      }
+      .width("88%")
+      .padding({ top: 18, bottom: 16, left: 20, right: 20 })
+      .borderRadius(14)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 1]
+        ]
+      })
+      .border({ width: 1, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .alignContent(Alignment.Center)
+    .backgroundColor($r("app.color.color_overlay_dark"))
+    .zIndex(102)
+    .onClick(onCancel)
+  }
+
+  @Builder
+  buildFeedbackSection() {
+    Column() {
+      Row() {
+        Text("BUG反馈")
+          .fontSize($r("app.float.font_size_subtitle"))
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r("app.color.color_text_primary"))
+      }
+      .width("100%")
+      .margin({ bottom: 6 })
+
+      Text("如遇到应用问题，请发送邮件至：")
+        .fontSize($r("app.float.font_size_small"))
+        .fontColor($r("app.color.color_text_tertiary"))
+        .width("100%")
+        .margin({ bottom: 6 })
+
+      Row() {
+        Text("liu2305814584@163.com")
+          .fontSize($r("app.float.font_size_caption"))
+          .fontColor($r("app.color.color_gold_dark"))
+          .fontWeight(FontWeight.Medium)
+          .lineHeight(20)
+      }
+      .width("100%")
+      .padding({ left: 14, right: 14, top: 10, bottom: 10 })
+      .borderRadius(8)
+      .backgroundColor($r("app.color.bg_primary"))
+      .border({ width: 0.5, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 3, color: $r("app.color.color_shadow_card"), offsetY: 1 })
+    }
+    .width("100%")
+    .padding($r("app.float.space_card_padding"))
+    .borderRadius($r("app.float.border_radius_lg"))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [
+        [$r("app.color.color_card_bg"), 0],
+        [$r("app.color.bg_warm_mid"), 1]
+      ]
+    })
+    .border({ width: 0.5, color: $r("app.color.color_border_gold") })
+    .shadow({ radius: 8, color: $r("app.color.color_shadow_card"), offsetY: 2 })
+    .margin({ top: $r("app.float.space_section"), bottom: $r("app.float.space_md") })
+  }
+}
+/**
+ * @file 许愿墙页面 - 愿望CRUD管理（古典寺庙+新国潮融合风格）
+ * @author
+ */
+import { WishViewModel } from "../viewmodel/WishViewModel";
+import { WishModel } from "../model/WishModel";
+
+@ComponentV2
+export struct WishContent {
+  @Param viewModel: WishViewModel = new WishViewModel();
+
+  aboutToAppear(): void {
+    this.viewModel.loadWishes();
+  }
+
+  build() {
+    Stack() {
+      Column() {
+        // 标题区
+        this.buildPageHeader()
+
+        // Tab 切换器
+        this.buildTabSwitcher()
+
+        // 已还愿批量删除按钮
+        if (this.viewModel.activeTab === "fulfilled" && this.viewModel.wishes.length > 0) {
+          Row() {
+            Blank()
+            Button(this.viewModel.batchDeleteMode ? "取消" : "批量删除")
+              .fontSize($r("app.float.font_size_small"))
+              .height(28)
+              .backgroundColor($r("app.color.color_card_bg"))
+              .fontColor($r("app.color.color_text_secondary"))
+              .border({ width: 1, color: $r("app.color.color_border_light") })
+              .borderRadius(14)
+              .padding({ left: 12, right: 12 })
+              .onClick(() => { this.viewModel.toggleBatchDeleteMode(); })
+          }
+          .width("100%")
+          .margin({ bottom: 10 })
+        }
+
+        // 列表或空状态
+        if (this.viewModel.wishes.length === 0) {
+          this.buildEmptyState();
+        } else {
+          List() {
+            ForEach(this.viewModel.wishes, (wish: WishModel) => {
+              ListItem() {
+                this.buildWishCard(wish);
+              }
+            })
+          }
+          .width("100%")
+          .layoutWeight(1)
+          .padding({ left: 4, right: 4 })
+        }
+
+        // 批量删除操作栏
+        if (this.viewModel.batchDeleteMode && this.viewModel.activeTab === "fulfilled") {
+          Row() {
+            Text(`已选 ${this.viewModel.selectedWishIds.length} 项`)
+              .fontSize($r("app.float.font_size_caption"))
+              .fontColor($r("app.color.color_text_secondary"))
+
+            Blank()
+
+            Button("删除选中")
+              .fontSize($r("app.float.font_size_small"))
+              .height(34)
+              .backgroundColor($r("app.color.color_danger"))
+              .fontColor($r("app.color.color_text_on_dark"))
+              .fontWeight(FontWeight.Bold)
+              .borderRadius(15)
+              .padding({ left: 16, right: 16 })
+              .enabled(this.viewModel.selectedWishIds.length > 0)
+              .opacity(this.viewModel.selectedWishIds.length > 0 ? 1 : 0.4)
+              .onClick(() => { this.viewModel.batchDeleteWishes(); })
+          }
+          .width("100%")
+          .padding({ left: 14, right: 14, top: 10, bottom: 10 })
+          .borderRadius(12)
+          .backgroundColor($r("app.color.color_card_bg"))
+          .border({ width: 1, color: $r("app.color.color_border_gold") })
+          .margin({ bottom: 8 })
+        }
+
+        // 悬浮添加按钮 — 批量删除模式时隐藏避免重叠
+        if (!this.viewModel.batchDeleteMode) {
+          this.buildFAB()
+        }
+      }
+      .width("100%")
+      .height("100%")
+      .padding({ left: $r("app.float.space_md"), right: $r("app.float.space_md") })
+
+      // 弹窗层
+      if (this.viewModel.showModal) {
+        this.buildWishModal();
+      }
+      if (this.viewModel.showDeleteConfirm) {
+        this.buildConfirmDialog(
+          $r("app.string.wish_confirm_delete"),
+          () => { this.viewModel.confirmDeleteWish(); },
+          () => { this.viewModel.hideDeleteConfirm(); }
+        );
+      }
+      if (this.viewModel.showFulfillConfirm) {
+        this.buildConfirmDialog(
+          $r("app.string.wish_confirm_fulfill"),
+          () => { this.viewModel.confirmFulfillWish(); },
+          () => { this.viewModel.hideFulfillConfirm(); }
+        );
+      }
+    }
+    .width("100%")
+    .height("100%")
+  }
+
+  @Builder
+  buildPageHeader() {
+    Row() {
+      Column().width(36).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.25)
+      Text($r("app.string.gold_separator"))
+        .fontSize(10)
+        .fontColor($r("app.color.color_divider_gold"))
+      Text($r("app.string.wish_page_title"))
+        .fontSize($r("app.float.font_size_title"))
+        .fontWeight(FontWeight.Bold)
+        .fontColor($r("app.color.color_text_primary"))
+        .letterSpacing(8)
+      Text($r("app.string.gold_separator"))
+        .fontSize(10)
+        .fontColor($r("app.color.color_divider_gold"))
+      Column().width(36).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.25)
+    }
+    .margin({ top: 14, bottom: 4 })
+    .justifyContent(FlexAlign.Center)
+    .alignItems(VerticalAlign.Center)
+
+    Text($r("app.string.wish_tagline"))
+      .fontSize($r("app.float.font_size_small"))
+      .fontColor($r("app.color.color_gold_dark"))
+      .letterSpacing(4)
+      .margin({ bottom: 16 })
+  }
+
+  @Builder
+  buildTabSwitcher() {
+    Row() {
+      this.buildTab("active", $r("app.string.wish_active_tab"))
+      this.buildTab("fulfilled", $r("app.string.wish_fulfilled_tab"))
+    }
+    .height(36)
+    .borderRadius(18)
+    .backgroundColor($r("app.color.color_tab_active_bg"))
+    .padding({ left: 3, right: 3 })
+    .margin({ bottom: 16 })
+  }
+
+  @Builder
+  buildTab(tabValue: string, label: ResourceStr) {
+    Text(label)
+      .fontSize($r("app.float.font_size_caption"))
+      .fontWeight(this.viewModel.activeTab === tabValue ? FontWeight.Bold : FontWeight.Normal)
+      .fontColor(this.viewModel.activeTab === tabValue ?
+        $r("app.color.color_text_on_dark") : $r("app.color.color_text_secondary"))
+      .textAlign(TextAlign.Center)
+      .constraintSize({ minWidth: 80 })
+      .padding({ top: 6, bottom: 6, left: 20, right: 20 })
+      .borderRadius(16)
+      .backgroundColor(this.viewModel.activeTab === tabValue ?
+        $r("app.color.color_accent") : Color.Transparent)
+      .shadow(this.viewModel.activeTab === tabValue ?
+        { radius: 6, color: "#308B1A1A", offsetY: 2 } :
+        { radius: 0, color: Color.Transparent })
+      .animation({ duration: 250, curve: Curve.EaseOut })
+      .onClick(() => { this.viewModel.switchTab(tabValue); })
+  }
+
+  @Builder
+  buildEmptyState() {
+    Column() {
+      // 双层鎏金装饰环
+      Stack() {
+        Column()
+          .width(80)
+          .height(80)
+          .borderRadius(40)
+          .border({ width: 2, color: $r("app.color.color_border_gold") })
+
+        Column()
+          .width(56)
+          .height(56)
+          .borderRadius(28)
+          .border({ width: 1, color: "#C9A04B20" })
+      }
+      .margin({ bottom: 20 })
+
+      Text($r("app.string.wish_empty_title"))
+        .fontSize($r("app.float.font_size_body"))
+        .fontColor($r("app.color.color_text_tertiary"))
+        .fontWeight(FontWeight.Medium)
+      Text($r("app.string.wish_empty_hint"))
+        .fontSize($r("app.float.font_size_small"))
+        .fontColor($r("app.color.color_text_muted"))
+        .margin({ top: 6 })
+    }
+    .width("100%")
+    .layoutWeight(1)
+    .justifyContent(FlexAlign.Center)
+    .alignItems(HorizontalAlign.Center)
+  }
+
+  @Builder
+  buildWishCard(wish: WishModel) {
+    Column() {
+      // 批量模式勾选框
+      if (this.viewModel.batchDeleteMode && wish.status === "fulfilled") {
+        Row() {
+          Column() {
+            Text(this.viewModel.isWishSelected(wish.id) ? "✓" : "")
+              .fontSize(12)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r("app.color.color_text_on_dark"))
+          }
+          .width(22)
+          .height(22)
+          .borderRadius(11)
+          .border({ width: 2, color: this.viewModel.isWishSelected(wish.id) ?
+            $r("app.color.color_accent") : $r("app.color.color_border_light") })
+          .backgroundColor(this.viewModel.isWishSelected(wish.id) ?
+            $r("app.color.color_accent") : Color.Transparent)
+          .justifyContent(FlexAlign.Center)
+          .alignItems(HorizontalAlign.Center)
+        }
+        .width("100%")
+        .justifyContent(FlexAlign.End)
+        .margin({ bottom: 4 })
+      }
+
+      // 愿望内容
+      Text(wish.content)
+        .fontSize($r("app.float.font_size_body"))
+        .fontColor(wish.status === "active" ?
+          $r("app.color.color_text_primary") : $r("app.color.color_text_tertiary"))
+        .lineHeight(22)
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .width("100%")
+
+      // 日期 + 操作按钮同行
+      Row() {
+        Text(wish.createdAt)
+          .fontSize(10)
+          .fontColor($r("app.color.color_text_muted"))
+
+        Blank()
+
+        if (!this.viewModel.batchDeleteMode && wish.status === "active") {
+          Button($r("app.string.wish_fulfill_btn"))
+            .fontSize(10)
+            .height(24)
+            .fontColor($r("app.color.color_text_on_dark"))
+            .backgroundColor($r("app.color.color_gold_dark"))
+            .borderRadius(10)
+            .padding({ left: 8, right: 8 })
+            .onClick(() => { this.viewModel.showFulfillConfirmDialog(wish); })
+
+          Button($r("app.string.wish_edit_btn"))
+            .fontSize(10)
+            .height(24)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_text_secondary"))
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .borderRadius(10)
+            .padding({ left: 8, right: 8 })
+            .margin({ left: 4 })
+            .onClick(() => { this.viewModel.openEditModal(wish); })
+
+          Button($r("app.string.wish_delete_btn"))
+            .fontSize(10)
+            .height(24)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_danger"))
+            .border({ width: 1, color: $r("app.color.color_danger_border") })
+            .borderRadius(10)
+            .padding({ left: 8, right: 8 })
+            .margin({ left: 4 })
+            .onClick(() => { this.viewModel.showDeleteConfirmDialog(wish); })
+        } else if (!this.viewModel.batchDeleteMode) {
+          Button($r("app.string.wish_delete_btn"))
+            .fontSize(10)
+            .height(24)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_danger"))
+            .border({ width: 1, color: $r("app.color.color_danger_border") })
+            .borderRadius(10)
+            .padding({ left: 8, right: 8 })
+            .onClick(() => { this.viewModel.showDeleteConfirmDialog(wish); })
+        }
+      }
+      .width("100%")
+      .alignItems(VerticalAlign.Center)
+      .margin({ top: 6 })
+    }
+    .width("100%")
+    .padding({ left: 12, right: 12, top: 10, bottom: 10 })
+    .borderRadius(8)
+    .backgroundColor(wish.status === "active" ?
+      $r("app.color.color_card_bg") : $r("app.color.bg_warm_mid"))
+    .border({
+      width: 0.5,
+      color: $r("app.color.color_border_gold"),
+      style: BorderStyle.Solid
+    })
+    .shadow({ radius: 3, color: $r("app.color.color_shadow_card"), offsetY: 1 })
+    .opacity(wish.status === "fulfilled" ? 0.55 : 1)
+    .margin({ top: 3, bottom: 3 })
+    .onClick(() => {
+      if (this.viewModel.batchDeleteMode && wish.status === "fulfilled") {
+        this.viewModel.toggleWishSelection(wish.id);
+      }
+    })
+  }
+
+  @Builder
+  buildFAB() {
+    Column() {
+      Button() {
+        Text("+")
+          .fontSize(30)
+          .fontColor($r("app.color.color_text_on_dark"))
+          .fontWeight(FontWeight.Lighter)
+      }
+      .width($r("app.float.fab_size"))
+      .height($r("app.float.fab_size"))
+      .borderRadius(28)
+      .linearGradient({
+        direction: GradientDirection.Top,
+        colors: [
+          [$r("app.color.color_btn_red_top"), 0],
+          [$r("app.color.color_btn_red_mid"), 0.3],
+          [$r("app.color.color_btn_red_bottom"), 1]
+        ]
+      })
+      .shadow({ radius: 14, color: "#508B1A1A", offsetY: 3 })
+      .border({ width: 1, color: "#C9A04B40" })
+      .onClick(() => { this.viewModel.openAddModal(); })
+    }
+    .width(58)
+    .height(58)
+    .borderRadius(29)
+    .border({ width: 1, color: "#C9A04B30" })
+    .justifyContent(FlexAlign.Center)
+    .alignItems(HorizontalAlign.Center)
+    .position({ right: 16, bottom: 16 })
+  }
+
+  @Builder
+  buildWishModal() {
+    Stack() {
+      Column() {
+        Column() {
+          // 标题 + 装饰线放在同一行 → 横矩形风格
+          Row() {
+            Text(this.viewModel.editingWish !== null ?
+              $r("app.string.wish_edit_title") : $r("app.string.wish_add_title"))
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r("app.color.color_text_primary"))
+
+            Blank()
+
+            // 鎏金装饰线在右侧
+            Column()
+              .width(36)
+              .height(1.5)
+              .backgroundColor($r("app.color.color_gold"))
+              .opacity(0.5)
+              .borderRadius(1)
+          }
+          .width("100%")
+          .alignItems(VerticalAlign.Center)
+          .margin({ bottom: 12 })
+
+          TextArea({ text: this.viewModel.modalContent,
+            placeholder: $r("app.string.wish_input_placeholder") })
+            .height(100)
+            .maxLength(200)
+            .fontSize($r("app.float.font_size_body"))
+            .backgroundColor($r("app.color.bg_primary"))
+            .borderRadius(8)
+            .padding(12)
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .onChange((value: string) => { this.viewModel.updateModalContent(value); })
+
+          Text(`${this.viewModel.modalContent.length} / 200`)
+            .fontSize($r("app.float.font_size_small"))
+            .fontColor($r("app.color.color_text_muted"))
+            .width("100%")
+            .textAlign(TextAlign.End)
+            .margin({ top: 4, bottom: 14 })
+
+          Row() {
+            Button($r("app.string.cancel"))
+              .layoutWeight(1)
+              .height(42)
+              .backgroundColor($r("app.color.color_card_bg"))
+              .fontColor($r("app.color.color_text_secondary"))
+              .border({ width: 1, color: $r("app.color.color_border_light") })
+              .borderRadius(18)
+              .onClick(() => { this.viewModel.closeModal(); })
+
+            Button($r("app.string.wish_submit_btn"))
+              .layoutWeight(1)
+              .height(42)
+              .linearGradient({
+                direction: GradientDirection.Top,
+                colors: [
+                  [$r("app.color.color_btn_red_mid"), 0],
+                  [$r("app.color.color_btn_red_bottom"), 1]
+                ]
+              })
+              .fontColor($r("app.color.color_text_on_dark"))
+              .fontWeight(FontWeight.Bold)
+              .borderRadius(18)
+              .margin({ left: 12 })
+              .enabled(this.viewModel.canSubmit())
+              .opacity(this.viewModel.canSubmit() ? 1 : 0.35)
+              .onClick(() => { this.viewModel.submitWish(); })
+          }
+          .width("100%")
+        }
+        .width("92%")
+        .padding({ top: 16, bottom: 16, left: 18, right: 18 })
+        .borderRadius(14)
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [
+            [$r("app.color.color_card_bg"), 0],
+            [$r("app.color.bg_warm_mid"), 1]
+          ]
+        })
+        .border({ width: 1, color: $r("app.color.color_border_gold") })
+        .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+      }
+      .width("100%")
+      .height("100%")
+      .justifyContent(FlexAlign.Center)
+      .alignItems(HorizontalAlign.Center)
+      .backgroundColor($r("app.color.color_overlay_dark"))
+      .onClick(() => { this.viewModel.closeModal(); })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .zIndex(100)
+  }
+
+  @Builder
+  buildConfirmDialog(message: ResourceStr, onConfirm: () => void, onCancel: () => void) {
+    Stack() {
+      Column() {
+        // 左侧金线 + 文字 + 右侧金线 = 横矩形标题行
+        Row() {
+          Column().width(28).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.3)
+          Text(message)
+            .fontSize($r("app.float.font_size_body"))
+            .fontColor($r("app.color.color_text_primary"))
+            .textAlign(TextAlign.Center)
+            .layoutWeight(1)
+          Column().width(28).height(1).backgroundColor($r("app.color.color_gold")).opacity(0.3)
+        }
+        .width("100%")
+        .alignItems(VerticalAlign.Center)
+        .margin({ bottom: 18 })
+
+        Row() {
+          Button($r("app.string.cancel"))
+            .layoutWeight(1)
+            .height(42)
+            .backgroundColor($r("app.color.color_card_bg"))
+            .fontColor($r("app.color.color_text_secondary"))
+            .border({ width: 1, color: $r("app.color.color_border_light") })
+            .borderRadius(18)
+            .onClick(onCancel)
+
+          Button($r("app.string.confirm"))
+            .layoutWeight(1)
+            .height(42)
+            .linearGradient({
+              direction: GradientDirection.Top,
+              colors: [
+                [$r("app.color.color_btn_red_mid"), 0],
+                [$r("app.color.color_btn_red_bottom"), 1]
+              ]
+            })
+            .fontColor($r("app.color.color_text_on_dark"))
+            .fontWeight(FontWeight.Bold)
+            .borderRadius(18)
+            .margin({ left: 12 })
+            .onClick(onConfirm)
+        }
+        .width("100%")
+      }
+      .width("88%")
+      .padding({ top: 18, bottom: 16, left: 20, right: 20 })
+      .borderRadius(14)
+      .linearGradient({
+        direction: GradientDirection.Bottom,
+        colors: [
+          [$r("app.color.color_card_bg"), 0],
+          [$r("app.color.bg_warm_mid"), 1]
+        ]
+      })
+      .border({ width: 1, color: $r("app.color.color_border_gold") })
+      .shadow({ radius: 32, color: $r("app.color.color_shadow_modal"), offsetY: 12 })
+    }
+    .width("100%")
+    .height("100%")
+    .position({ x: 0, y: 0 })
+    .alignContent(Alignment.Center)
+    .backgroundColor($r("app.color.color_overlay_dark"))
+    .zIndex(101)
+    .onClick(onCancel)
+  }
+}
+/**
+ * @file 数据库服务 - 初始化RDB, 建表, 插入默认签文
+ * @author
+ */
+import { relationalStore } from "@kit.ArkData";
+import { common } from "@kit.AbilityKit";
+
+const DB_NAME: string = "TempleFortune.db";
+const DB_VERSION: number = 1;
+
+const CREATE_FORTUNES_TABLE: string = `
+  CREATE TABLE IF NOT EXISTS fortunes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    level TEXT NOT NULL,
+    color TEXT NOT NULL,
+    text TEXT NOT NULL,
+    blessing TEXT NOT NULL,
+    weight INTEGER DEFAULT 0
+  )
+`;
+
+const CREATE_WISHES_TABLE: string = `
+  CREATE TABLE IF NOT EXISTS wishes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    content TEXT NOT NULL,
+    status TEXT DEFAULT 'active',
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+  )
+`;
+
+const CREATE_HISTORY_TABLE: string = `
+  CREATE TABLE IF NOT EXISTS draw_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fortune_id INTEGER NOT NULL,
+    level TEXT NOT NULL,
+    color TEXT NOT NULL,
+    text TEXT NOT NULL,
+    blessing TEXT NOT NULL,
+    note TEXT DEFAULT NULL,
+    created_at TEXT DEFAULT (datetime('now','localtime'))
+  )
+`;
+
+const SEED_FORTUNES: string[] = [
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('上上签','#C59B3C','鸿运当头，万事亨通。\n事业腾达，财源广进，诸事皆宜。','大吉大利',10)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('上上签','#C59B3C','吉星高照，紫气东来。\n学业有成，贵人相助，前途无量。','前程似锦',10)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('上上签','#C59B3C','天赐良缘，龙凤呈祥。\n家和业兴，福寿双全，如意吉祥。','福寿双全',10)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('上吉签','#D4A017','运势亨通，机遇频现。\n勤勉务实，必有收获，不可懈怠。','勤则有成',25)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('上吉签','#D4A017','云开见日，渐入佳境。\n持之以恒，功到自然成。','功到自成',25)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('上吉签','#D4A017','春风得意，乘势而上。\n把握当下，未来可期。','未来可期',25)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('中吉签','#5B8C5A','平稳顺遂，小有收获。\n脚踏实地，步步为营，终有所成。','稳中有进',30)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('中吉签','#5B8C5A','虽有波折，不足为虑。\n保持平常心，自有转机。','自有转机',30)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('中吉签','#5B8C5A','循序渐进，水到渠成。\n不必急躁，时运自会眷顾。','水到渠成',30)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('中平签','#8B7D72','运势平平，无大喜无大忧。\n守成为上，静待时机。','守成为上',25)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('中平签','#8B7D72','得失参半，福祸相依。\n谨言慎行，可保平安。','谨言慎行',25)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('中平签','#8B7D72','波澜不惊，一切如常。\n安分守己，顺其自然。','顺其自然',25)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('下下签','#999999','时运不济，诸事不宜。\n宜静不宜动，韬光养晦，静待时机。','静待时机',10)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('下下签','#999999','前路崎岖，多有阻碍。\n勿急勿躁，守得云开见月明。','守得云开',10)",
+  "INSERT INTO fortunes (level, color, text, blessing, weight) VALUES ('下下签','#999999','运势低迷，慎防口舌。\n凡事三思，退一步海阔天空。','三思而行',10)"
+];
+
+export class DatabaseService {
+  private static rdbStore: relationalStore.RdbStore | null = null;
+  private static appContext: common.UIAbilityContext | null = null;
+
+  static getRdbStore(): relationalStore.RdbStore | null {
+    return DatabaseService.rdbStore;
+  }
+
+  static getContext(): common.UIAbilityContext | null {
+    return DatabaseService.appContext;
+  }
+
+  static async init(context: common.UIAbilityContext): Promise<void> {
+    DatabaseService.appContext = context;
+
+    if (DatabaseService.rdbStore !== null) {
+      return;
+    }
+
+    const config: relationalStore.StoreConfig = {
+      name: DB_NAME,
+      securityLevel: relationalStore.SecurityLevel.S1
+    };
+
+    const store: relationalStore.RdbStore = await relationalStore.getRdbStore(context, config);
+    DatabaseService.rdbStore = store;
+
+    await DatabaseService.createTables(store);
+    await DatabaseService.seedFortunes(store);
+  }
+
+  private static async createTables(store: relationalStore.RdbStore): Promise<void> {
+    await store.executeSql(CREATE_FORTUNES_TABLE);
+    await store.executeSql(CREATE_WISHES_TABLE);
+    await store.executeSql(CREATE_HISTORY_TABLE);
+  }
+
+  private static async seedFortunes(store: relationalStore.RdbStore): Promise<void> {
+    const predicates = new relationalStore.RdbPredicates("fortunes");
+    const resultSet: relationalStore.ResultSet = await store.query(predicates);
+    const count: number = resultSet.rowCount;
+    resultSet.close();
+
+    if (count === 0) {
+      for (let i = 0; i < SEED_FORTUNES.length; i++) {
+        await store.executeSql(SEED_FORTUNES[i]);
+      }
+    }
+  }
+}
+/**
+ * @file 签文服务 - 签文CRUD与加权随机抽取
+ * @author
+ */
+import { relationalStore } from "@kit.ArkData";
+import { DatabaseService } from "./DatabaseService";
+import { FortuneModel } from "../model/FortuneModel";
+import { HistoryModel } from "../model/HistoryModel";
+
+export class FortuneService {
+
+  static async getAllFortunes(): Promise<FortuneModel[]> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return [];
+    }
+
+    const predicates = new relationalStore.RdbPredicates("fortunes");
+    const resultSet: relationalStore.ResultSet = await store.query(predicates);
+    const fortunes: FortuneModel[] = [];
+
+    while (resultSet.goToNextRow()) {
+      const id: number = resultSet.getLong(resultSet.getColumnIndex("id"));
+      const level: string = resultSet.getString(resultSet.getColumnIndex("level"));
+      const color: string = resultSet.getString(resultSet.getColumnIndex("color"));
+      const text: string = resultSet.getString(resultSet.getColumnIndex("text"));
+      const blessing: string = resultSet.getString(resultSet.getColumnIndex("blessing"));
+      const weight: number = resultSet.getLong(resultSet.getColumnIndex("weight"));
+      const model = new FortuneModel(id, level, color, text, blessing, weight);
+      fortunes.push(model);
+    }
+    resultSet.close();
+    return fortunes;
+  }
+
+  static async getFortuneById(fortuneId: number): Promise<FortuneModel | null> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return null;
+    }
+
+    const predicates = new relationalStore.RdbPredicates("fortunes");
+    predicates.equalTo("id", fortuneId);
+    const resultSet: relationalStore.ResultSet = await store.query(predicates);
+
+    let model: FortuneModel | null = null;
+    if (resultSet.goToFirstRow()) {
+      const id: number = resultSet.getLong(resultSet.getColumnIndex("id"));
+      const level: string = resultSet.getString(resultSet.getColumnIndex("level"));
+      const color: string = resultSet.getString(resultSet.getColumnIndex("color"));
+      const text: string = resultSet.getString(resultSet.getColumnIndex("text"));
+      const blessing: string = resultSet.getString(resultSet.getColumnIndex("blessing"));
+      const weight: number = resultSet.getLong(resultSet.getColumnIndex("weight"));
+      model = new FortuneModel(id, level, color, text, blessing, weight);
+    }
+    resultSet.close();
+    return model;
+  }
+
+  static async addFortune(fortune: FortuneModel): Promise<number> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return -1;
+    }
+
+    const valueBucket: relationalStore.ValuesBucket = {};
+    valueBucket["level"] = fortune.level;
+    valueBucket["color"] = fortune.color;
+    valueBucket["text"] = fortune.text;
+    valueBucket["blessing"] = fortune.blessing;
+    valueBucket["weight"] = fortune.weight;
+
+    const rowId: number = await store.insert("fortunes", valueBucket);
+    return rowId;
+  }
+
+  static async updateFortune(fortune: FortuneModel): Promise<boolean> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return false;
+    }
+
+    const valueBucket: relationalStore.ValuesBucket = {};
+    valueBucket["level"] = fortune.level;
+    valueBucket["color"] = fortune.color;
+    valueBucket["text"] = fortune.text;
+    valueBucket["blessing"] = fortune.blessing;
+    valueBucket["weight"] = fortune.weight;
+
+    const predicates = new relationalStore.RdbPredicates("fortunes");
+    predicates.equalTo("id", fortune.id);
+    const rowsAffected: number = await store.update(valueBucket, predicates);
+    return rowsAffected > 0;
+  }
+
+  static async deleteFortune(fortuneId: number): Promise<boolean> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return false;
+    }
+
+    const predicates = new relationalStore.RdbPredicates("fortunes");
+    predicates.equalTo("id", fortuneId);
+    const rowsAffected: number = await store.delete(predicates);
+    return rowsAffected > 0;
+  }
+
+  /**
+   * 加权随机抽取签文，自动记录到抽签历史
+   */
+  static async drawRandom(): Promise<FortuneModel | null> {
+    const allFortunes: FortuneModel[] = await FortuneService.getAllFortunes();
+    if (allFortunes.length === 0) {
+      return null;
+    }
+
+    let totalWeight: number = 0;
+    for (let i = 0; i < allFortunes.length; i++) {
+      totalWeight += allFortunes[i].weight;
+    }
+
+    let rand: number = Math.random() * totalWeight;
+    let selected: FortuneModel = allFortunes[0];
+
+    for (let i = 0; i < allFortunes.length; i++) {
+      rand -= allFortunes[i].weight;
+      if (rand <= 0) {
+        selected = allFortunes[i];
+        break;
+      }
+    }
+
+    // 记录抽签历史
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store !== null) {
+      const historyBucket: relationalStore.ValuesBucket = {};
+      historyBucket["fortune_id"] = selected.id;
+      historyBucket["level"] = selected.level;
+      historyBucket["color"] = selected.color;
+      historyBucket["text"] = selected.text;
+      historyBucket["blessing"] = selected.blessing;
+      await store.insert("draw_history", historyBucket);
+    }
+
+    return selected;
+  }
+
+  /**
+   * 获取签筒中签文总数
+   */
+  static async getFortuneCount(): Promise<number> {
+    const allFortunes: FortuneModel[] = await FortuneService.getAllFortunes();
+    return allFortunes.length;
+  }
+}
+/**
+ * @file 抽签历史服务 - 历史记录CRUD与感悟笔记
+ * @author
+ */
+import { relationalStore } from "@kit.ArkData";
+import { DatabaseService } from "./DatabaseService";
+import { HistoryModel } from "../model/HistoryModel";
+
+export class HistoryService {
+
+  static async getHistory(): Promise<HistoryModel[]> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return [];
+    }
+
+    const predicates = new relationalStore.RdbPredicates("draw_history");
+    predicates.orderByDesc("created_at");
+    const resultSet: relationalStore.ResultSet = await store.query(predicates);
+    const historyList: HistoryModel[] = [];
+
+    while (resultSet.goToNextRow()) {
+      const id: number = resultSet.getLong(resultSet.getColumnIndex("id"));
+      const fortuneId: number = resultSet.getLong(resultSet.getColumnIndex("fortune_id"));
+      const level: string = resultSet.getString(resultSet.getColumnIndex("level"));
+      const color: string = resultSet.getString(resultSet.getColumnIndex("color"));
+      const text: string = resultSet.getString(resultSet.getColumnIndex("text"));
+      const blessing: string = resultSet.getString(resultSet.getColumnIndex("blessing"));
+      const note: string = resultSet.getString(resultSet.getColumnIndex("note"));
+      const createdAt: string = resultSet.getString(resultSet.getColumnIndex("created_at"));
+      const model = new HistoryModel(id, fortuneId, level, color, text, blessing, note || "", createdAt);
+      historyList.push(model);
+    }
+    resultSet.close();
+    return historyList;
+  }
+
+  static async updateNote(historyId: number, note: string): Promise<boolean> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return false;
+    }
+
+    const valueBucket: relationalStore.ValuesBucket = {};
+    valueBucket["note"] = note;
+
+    const predicates = new relationalStore.RdbPredicates("draw_history");
+    predicates.equalTo("id", historyId);
+    const rowsAffected: number = await store.update(valueBucket, predicates);
+    return rowsAffected > 0;
+  }
+
+  static async deleteHistory(historyId: number): Promise<boolean> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return false;
+    }
+
+    const predicates = new relationalStore.RdbPredicates("draw_history");
+    predicates.equalTo("id", historyId);
+    const rowsAffected: number = await store.delete(predicates);
+    return rowsAffected > 0;
+  }
+}
+/**
+ * @file 传感器服务 — 仅在隐私同意后激活，避免静态分析误判
+ * @author
+ */
+import { sensor } from "@kit.SensorServiceKit";
+import { vibrator } from "@kit.SensorServiceKit";
+
+const SHAKE_THRESHOLD: number = 18;
+const SENSOR_INTERVAL: number = 100000000;
+
+export class SensorService {
+  private static initialized: boolean = false;
+  private static lastX: number = 0;
+  private static lastY: number = 0;
+  private static lastZ: number = 0;
+  private static hasBaseline: boolean = false;
+  private static onShakeCallback: (() => void) | null = null;
+
+  static init(onShake: () => void): void {
+    SensorService.onShakeCallback = onShake;
+    SensorService.startAccelerometer();
+    SensorService.initialized = true;
+  }
+
+  static isInitialized(): boolean {
+    return SensorService.initialized;
+  }
+
+  static vibrate(duration: number = 80): void {
+    try {
+      vibrator.startVibration(
+        { type: "time", duration: duration },
+        { id: 0, usage: "touch" }
+      );
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  static resetBaseline(): void {
+    SensorService.hasBaseline = false;
+  }
+
+  static destroy(): void {
+    SensorService.stopAccelerometer();
+    SensorService.initialized = false;
+    SensorService.onShakeCallback = null;
+  }
+
+  private static startAccelerometer(): void {
+    try {
+      sensor.on(
+        sensor.SensorId.ACCELEROMETER,
+        (data: sensor.AccelerometerResponse) => {
+          if (!SensorService.hasBaseline) {
+            SensorService.lastX = data.x;
+            SensorService.lastY = data.y;
+            SensorService.lastZ = data.z;
+            SensorService.hasBaseline = true;
+            return;
+          }
+          const dx: number = data.x - SensorService.lastX;
+          const dy: number = data.y - SensorService.lastY;
+          const dz: number = data.z - SensorService.lastZ;
+          const delta: number = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          SensorService.lastX = data.x;
+          SensorService.lastY = data.y;
+          SensorService.lastZ = data.z;
+          if (delta > SHAKE_THRESHOLD && SensorService.onShakeCallback !== null) {
+            SensorService.onShakeCallback();
+          }
+        },
+        { interval: SENSOR_INTERVAL }
+      );
+    } catch (e) {
+      // fallback: button-only draw
+    }
+  }
+
+  static stopAccelerometer(): void {
+    try {
+      sensor.off(sensor.SensorId.ACCELEROMETER);
+    } catch (e) {
+      // ignore
+    }
+  }
+}
+/**
+ * @file 愿望服务 - 愿望CRUD
+ * @author
+ */
+import { relationalStore } from "@kit.ArkData";
+import { DatabaseService } from "./DatabaseService";
+import { WishModel } from "../model/WishModel";
+
+export class WishService {
+
+  static async getWishes(status: string): Promise<WishModel[]> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return [];
+    }
+
+    const predicates = new relationalStore.RdbPredicates("wishes");
+    predicates.equalTo("status", status);
+    predicates.orderByDesc("created_at");
+    const resultSet: relationalStore.ResultSet = await store.query(predicates);
+    const wishes: WishModel[] = [];
+
+    while (resultSet.goToNextRow()) {
+      const id: number = resultSet.getLong(resultSet.getColumnIndex("id"));
+      const content: string = resultSet.getString(resultSet.getColumnIndex("content"));
+      const statusVal: string = resultSet.getString(resultSet.getColumnIndex("status"));
+      const createdAt: string = resultSet.getString(resultSet.getColumnIndex("created_at"));
+      const model = new WishModel(id, content, statusVal, createdAt);
+      wishes.push(model);
+    }
+    resultSet.close();
+    return wishes;
+  }
+
+  static async addWish(content: string): Promise<number> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return -1;
+    }
+
+    const valueBucket: relationalStore.ValuesBucket = {};
+    valueBucket["content"] = content;
+    valueBucket["status"] = "active";
+    const rowId: number = await store.insert("wishes", valueBucket);
+    return rowId;
+  }
+
+  static async updateWish(wishId: number, content: string): Promise<boolean> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return false;
+    }
+
+    const valueBucket: relationalStore.ValuesBucket = {};
+    valueBucket["content"] = content;
+
+    const predicates = new relationalStore.RdbPredicates("wishes");
+    predicates.equalTo("id", wishId);
+    const rowsAffected: number = await store.update(valueBucket, predicates);
+    return rowsAffected > 0;
+  }
+
+  static async fulfillWish(wishId: number): Promise<boolean> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return false;
+    }
+
+    const valueBucket: relationalStore.ValuesBucket = {};
+    valueBucket["status"] = "fulfilled";
+
+    const predicates = new relationalStore.RdbPredicates("wishes");
+    predicates.equalTo("id", wishId);
+    const rowsAffected: number = await store.update(valueBucket, predicates);
+    return rowsAffected > 0;
+  }
+
+  static async deleteWish(wishId: number): Promise<boolean> {
+    const store: relationalStore.RdbStore | null = DatabaseService.getRdbStore();
+    if (store === null) {
+      return false;
+    }
+
+    const predicates = new relationalStore.RdbPredicates("wishes");
+    predicates.equalTo("id", wishId);
+    const rowsAffected: number = await store.delete(predicates);
+    return rowsAffected > 0;
+  }
+}
+/**
+ * @file 抽签页面ViewModel - 管理抽签动画状态与随机抽取逻辑
+ * @author
+ */
+import { FortuneService } from "../service/FortuneService";
+import { FortuneModel } from "../model/FortuneModel";
+
+export type DrawState = "idle" | "shaking" | "flying" | "revealing" | "result";
+
+@ObservedV2
+export class IndexViewModel {
+  @Trace state: DrawState = "idle";
+  @Trace result: FortuneModel | null = null;
+  @Trace errorMessage: string = "";
+  private animTimer: number = 0;
+  private apiResult: FortuneModel | null = null;
+
+  isIdle(): boolean {
+    return this.state === "idle";
+  }
+
+  isDrawing(): boolean {
+    return this.state === "shaking" || this.state === "flying" || this.state === "revealing";
+  }
+
+  isResult(): boolean {
+    return this.state === "result";
+  }
+
+  async drawFortune(): Promise<void> {
+    if (this.state !== "idle") {
+      return;
+    }
+
+    // 清除上次可能遗留的错误
+    this.errorMessage = "";
+
+    // 先检查签筒是否为空，避免动画卡住
+    const count: number = await FortuneService.getFortuneCount();
+    if (count === 0) {
+      this.errorMessage = "签筒为空，请先添加签文";
+      return;
+    }
+
+    // Reset
+    this.apiResult = null;
+    this.result = null;
+    this.state = "shaking";
+
+    // 并行发起随机抽取
+    FortuneService.drawRandom().then((fortune: FortuneModel | null) => {
+      if (fortune !== null) {
+        this.apiResult = fortune;
+      }
+    }).catch(() => {
+      this.apiResult = null;
+    });
+
+    // 阶段2：签条飞出 (600ms后)
+    this.animTimer = setTimeout(() => {
+      if (this.apiResult === null) {
+        this.state = "idle";
+        this.errorMessage = "签筒为空，请先添加签文";
+        return;
+      }
+      this.state = "flying";
+    }, 600);
+
+    // 阶段3：签条展开 (1300ms后)
+    this.animTimer = setTimeout(() => {
+      if (this.apiResult === null) {
+        return;
+      }
+      this.state = "revealing";
+    }, 1300);
+
+    // 阶段4：显示结果 (1900ms后)
+    this.animTimer = setTimeout(() => {
+      if (this.apiResult === null) {
+        return;
+      }
+      this.result = this.apiResult;
+      this.state = "result";
+      this.apiResult = null;
+    }, 1900);
+  }
+
+  resetDraw(): void {
+    this.clearAllTimers();
+    this.apiResult = null;
+    this.result = null;
+    this.errorMessage = "";
+    this.state = "idle";
+  }
+
+  clearError(): void {
+    this.errorMessage = "";
+  }
+
+  clearAllTimers(): void {
+    if (this.animTimer !== 0) {
+      clearTimeout(this.animTimer);
+      this.animTimer = 0;
+    }
+  }
+}
+/**
+ * @file 个人中心ViewModel - 管理签筒/历史/用户信息
+ * @author
+ */
+import { FortuneService } from "../service/FortuneService";
+import { HistoryService } from "../service/HistoryService";
+import { DatabaseService } from "../service/DatabaseService";
+import { FortuneModel } from "../model/FortuneModel";
+import { HistoryModel } from "../model/HistoryModel";
+import { preferences } from "@kit.ArkData";
+import { common } from "@kit.AbilityKit";
+
+const PREF_NAME: string = "temple_fortune_prefs";
+
+// 预设头像渐变色
+export const AVATAR_COLORS: string[][] = [
+  ["#D4A017", "#B8860B", "#8B6914"],
+  ["#B22222", "#991B1B", "#7A1515"],
+  ["#5B8C5A", "#3D6B3E", "#2D4F2E"],
+  ["#4A90D9", "#357ABD", "#2563A0"],
+  ["#8B5CF6", "#7C3AED", "#6D28D9"],
+  ["#E8927C", "#D4756B", "#C06056"]
+];
+
+@ObservedV2
+export class MineViewModel {
+  @Trace fortunes: FortuneModel[] = [];
+  @Trace historyList: HistoryModel[] = [];
+  @Trace nickname: string = "有缘人";
+  @Trace avatarColorIndex: number = 0;
+  @Trace avatarUri: string = "";
+  @Trace signature: string = "心诚则灵 . 福至心灵";
+  @Trace isLoading: boolean = false;
+
+  // Avatar picker modal
+  @Trace showAvatarPicker: boolean = false;
+  @Trace showAvatarChoice: boolean = false;
+
+  // Nickname & Signature modal
+  @Trace showNicknameModal: boolean = false;
+  @Trace showSignatureModal: boolean = false;
+  @Trace nicknameInput: string = "";
+  @Trace signatureInput: string = "";
+
+  // Fortune modal state
+  @Trace showFortuneModal: boolean = false;
+  @Trace editingFortune: FortuneModel | null = null;
+  @Trace fortuneFormLevel: string = "中平签";
+  @Trace fortuneFormColor: string = "#8B7D72";
+  @Trace fortuneFormWeight: string = "25";
+  @Trace fortuneFormText: string = "";
+  @Trace fortuneFormBlessing: string = "";
+
+  // History note modal state
+  @Trace showNoteModal: boolean = false;
+  @Trace editingHistory: HistoryModel | null = null;
+  @Trace noteContent: string = "";
+
+  // Batch delete state
+  @Trace fortuneBatchMode: boolean = false;
+  @Trace historyBatchMode: boolean = false;
+  @Trace selectedFortuneIds: number[] = [];
+  @Trace selectedHistoryIds: number[] = [];
+
+  // Delete confirm state
+  @Trace showFortuneDeleteConfirm: boolean = false;
+  @Trace deletingFortune: FortuneModel | null = null;
+  @Trace showHistoryDeleteConfirm: boolean = false;
+  @Trace deletingHistory: HistoryModel | null = null;
+
+  getAvatarColors(): string[] {
+    return AVATAR_COLORS[this.avatarColorIndex];
+  }
+
+  async loadData(): Promise<void> {
+    this.isLoading = true;
+    await this.loadNickname();
+    await this.loadAvatarColor();
+    await this.loadAvatarUri();
+    await this.loadSignature();
+    const fortuneList: FortuneModel[] = await FortuneService.getAllFortunes();
+    this.fortunes = fortuneList;
+    const histList: HistoryModel[] = await HistoryService.getHistory();
+    this.historyList = histList;
+    this.isLoading = false;
+  }
+
+  async loadNickname(): Promise<void> {
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        this.nickname = "有缘人";
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      const savedName: string = prefs.getSync("nickname", "有缘人") as string;
+      this.nickname = savedName;
+    } catch (e) {
+      this.nickname = "有缘人";
+    }
+  }
+
+  async loadAvatarColor(): Promise<void> {
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      const saved: number = prefs.getSync("avatar_color_index", 0) as number;
+      this.avatarColorIndex = saved;
+    } catch (e) {
+      this.avatarColorIndex = 0;
+    }
+  }
+
+  async loadAvatarUri(): Promise<void> {
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      const saved: string = prefs.getSync("avatar_uri", "") as string;
+      this.avatarUri = saved;
+    } catch (e) {
+      this.avatarUri = "";
+    }
+  }
+
+  async saveAvatarUri(uri: string): Promise<void> {
+    this.avatarUri = uri;
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      await prefs.put("avatar_uri", uri);
+      await prefs.flush();
+    } catch (e) {
+      // ignore save error
+    }
+  }
+
+  async loadSignature(): Promise<void> {
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      const saved: string = prefs.getSync("signature", "心诚则灵 . 福至心灵") as string;
+      this.signature = saved;
+    } catch (e) {
+      this.signature = "心诚则灵 . 福至心灵";
+    }
+  }
+
+  // ---- Nickname modal ----
+
+  openNicknameModal(): void {
+    this.nicknameInput = this.nickname;
+    this.showNicknameModal = true;
+  }
+
+  closeNicknameModal(): void {
+    this.showNicknameModal = false;
+  }
+
+  async submitNickname(): Promise<void> {
+    const trimmed: string = this.nicknameInput.trim();
+    if (trimmed.length === 0) {
+      return;
+    }
+    this.nickname = trimmed;
+    this.showNicknameModal = false;
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      await prefs.put("nickname", trimmed);
+      await prefs.flush();
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // ---- Signature modal ----
+
+  openSignatureModal(): void {
+    this.signatureInput = this.signature;
+    this.showSignatureModal = true;
+  }
+
+  closeSignatureModal(): void {
+    this.showSignatureModal = false;
+  }
+
+  async submitSignature(): Promise<void> {
+    const trimmed: string = this.signatureInput.trim();
+    if (trimmed.length === 0) {
+      return;
+    }
+    this.signature = trimmed;
+    this.showSignatureModal = false;
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      await prefs.put("signature", trimmed);
+      await prefs.flush();
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  async saveAvatarColor(index: number): Promise<void> {
+    this.avatarColorIndex = index;
+    try {
+      const context: common.UIAbilityContext | null = DatabaseService.getContext();
+      if (context === null) {
+        return;
+      }
+      const prefs: preferences.Preferences = await preferences.getPreferences(context, PREF_NAME);
+      await prefs.put("avatar_color_index", index);
+      await prefs.flush();
+    } catch (e) {
+      // ignore save error
+    }
+  }
+
+  // ---- Fortune Pool Management ----
+
+  openAddFortuneModal(): void {
+    this.editingFortune = null;
+    this.fortuneFormLevel = "中平签";
+    this.fortuneFormColor = "#8B7D72";
+    this.fortuneFormWeight = "25";
+    this.fortuneFormText = "";
+    this.fortuneFormBlessing = "";
+    this.showFortuneModal = true;
+  }
+
+  openEditFortuneModal(fortune: FortuneModel): void {
+    this.editingFortune = fortune;
+    this.fortuneFormLevel = fortune.level;
+    this.fortuneFormColor = fortune.color;
+    this.fortuneFormWeight = fortune.weight.toString();
+    this.fortuneFormText = fortune.text;
+    this.fortuneFormBlessing = fortune.blessing;
+    this.showFortuneModal = true;
+  }
+
+  closeFortuneModal(): void {
+    this.showFortuneModal = false;
+    this.editingFortune = null;
+  }
+
+  updateFortuneForm(field: string, value: string): void {
+    if (field === "level") {
+      this.fortuneFormLevel = value;
+    } else if (field === "color") {
+      this.fortuneFormColor = value;
+    } else if (field === "weight") {
+      this.fortuneFormWeight = value;
+    } else if (field === "text") {
+      this.fortuneFormText = value;
+    } else if (field === "blessing") {
+      this.fortuneFormBlessing = value;
+    }
+  }
+
+  async submitFortune(): Promise<void> {
+    const weightNum: number = parseInt(this.fortuneFormWeight);
+    const weight: number = isNaN(weightNum) ? 1 : weightNum;
+
+    if (this.fortuneFormLevel.trim().length === 0 || this.fortuneFormText.trim().length === 0) {
+      return;
+    }
+
+    const fortune = new FortuneModel(
+      0, this.fortuneFormLevel.trim(), this.fortuneFormColor.trim(),
+      this.fortuneFormText.trim(), this.fortuneFormBlessing.trim(), weight
+    );
+
+    if (this.editingFortune !== null) {
+      fortune.id = this.editingFortune.id;
+      await FortuneService.updateFortune(fortune);
+    } else {
+      await FortuneService.addFortune(fortune);
+    }
+
+    this.closeFortuneModal();
+    await this.loadData();
+  }
+
+  showFortuneDeleteConfirmDialog(fortune: FortuneModel): void {
+    this.deletingFortune = fortune;
+    this.showFortuneDeleteConfirm = true;
+  }
+
+  hideFortuneDeleteConfirm(): void {
+    this.showFortuneDeleteConfirm = false;
+    this.deletingFortune = null;
+  }
+
+  async confirmDeleteFortune(): Promise<void> {
+    if (this.deletingFortune !== null) {
+      await FortuneService.deleteFortune(this.deletingFortune.id);
+    }
+    this.hideFortuneDeleteConfirm();
+    await this.loadData();
+  }
+
+  // ---- History Management ----
+
+  openNoteModal(history: HistoryModel): void {
+    this.editingHistory = history;
+    this.noteContent = history.note;
+    this.showNoteModal = true;
+  }
+
+  closeNoteModal(): void {
+    this.showNoteModal = false;
+    this.editingHistory = null;
+    this.noteContent = "";
+  }
+
+  updateNoteContent(content: string): void {
+    this.noteContent = content;
+  }
+
+  async saveNote(): Promise<void> {
+    if (this.editingHistory !== null) {
+      await HistoryService.updateNote(this.editingHistory.id, this.noteContent.trim());
+    }
+    this.closeNoteModal();
+    await this.loadData();
+  }
+
+  showHistoryDeleteConfirmDialog(history: HistoryModel): void {
+    this.deletingHistory = history;
+    this.showHistoryDeleteConfirm = true;
+  }
+
+  hideHistoryDeleteConfirm(): void {
+    this.showHistoryDeleteConfirm = false;
+    this.deletingHistory = null;
+  }
+
+  async confirmDeleteHistory(): Promise<void> {
+    if (this.deletingHistory !== null) {
+      await HistoryService.deleteHistory(this.deletingHistory.id);
+    }
+    this.hideHistoryDeleteConfirm();
+    await this.loadData();
+  }
+
+  // ---- Batch Delete ----
+
+  toggleFortuneBatchMode(): void {
+    this.fortuneBatchMode = !this.fortuneBatchMode;
+    if (!this.fortuneBatchMode) {
+      this.selectedFortuneIds = [];
+    }
+  }
+
+  toggleFortuneSelection(id: number): void {
+    const idx: number = this.selectedFortuneIds.indexOf(id);
+    if (idx >= 0) {
+      this.selectedFortuneIds.splice(idx, 1);
+    } else {
+      this.selectedFortuneIds.push(id);
+    }
+  }
+
+  isFortuneSelected(id: number): boolean {
+    return this.selectedFortuneIds.indexOf(id) >= 0;
+  }
+
+  async batchDeleteFortunes(): Promise<void> {
+    const ids: number[] = this.selectedFortuneIds;
+    for (let i = 0; i < ids.length; i++) {
+      await FortuneService.deleteFortune(ids[i]);
+    }
+    this.selectedFortuneIds = [];
+    this.fortuneBatchMode = false;
+    await this.loadData();
+  }
+
+  toggleHistoryBatchMode(): void {
+    this.historyBatchMode = !this.historyBatchMode;
+    if (!this.historyBatchMode) {
+      this.selectedHistoryIds = [];
+    }
+  }
+
+  toggleHistorySelection(id: number): void {
+    const idx: number = this.selectedHistoryIds.indexOf(id);
+    if (idx >= 0) {
+      this.selectedHistoryIds.splice(idx, 1);
+    } else {
+      this.selectedHistoryIds.push(id);
+    }
+  }
+
+  isHistorySelected(id: number): boolean {
+    return this.selectedHistoryIds.indexOf(id) >= 0;
+  }
+
+  async batchDeleteHistories(): Promise<void> {
+    const ids: number[] = this.selectedHistoryIds;
+    for (let i = 0; i < ids.length; i++) {
+      await HistoryService.deleteHistory(ids[i]);
+    }
+    this.selectedHistoryIds = [];
+    this.historyBatchMode = false;
+    await this.loadData();
+  }
+}
+/**
+ * @file 许愿页面ViewModel - 管理愿望CRUD操作
+ * @author
+ */
+import { WishService } from "../service/WishService";
+import { WishModel } from "../model/WishModel";
+
+@ObservedV2
+export class WishViewModel {
+  @Trace activeTab: string = "active";
+  @Trace wishes: WishModel[] = [];
+  @Trace showModal: boolean = false;
+  @Trace editingWish: WishModel | null = null;
+  @Trace modalContent: string = "";
+  @Trace isLoading: boolean = false;
+  @Trace showDeleteConfirm: boolean = false;
+  @Trace showFulfillConfirm: boolean = false;
+  @Trace deletingWish: WishModel | null = null;
+  @Trace fulfillingWish: WishModel | null = null;
+
+  // Batch delete (fulfilled tab)
+  @Trace batchDeleteMode: boolean = false;
+  @Trace selectedWishIds: number[] = [];
+
+  async loadWishes(): Promise<void> {
+    this.isLoading = true;
+    const result: WishModel[] = await WishService.getWishes(this.activeTab);
+    this.wishes = result;
+    this.isLoading = false;
+  }
+
+  switchTab(tab: string): void {
+    this.activeTab = tab;
+    this.loadWishes();
+  }
+
+  openAddModal(): void {
+    this.editingWish = null;
+    this.modalContent = "";
+    this.showModal = true;
+  }
+
+  openEditModal(wish: WishModel): void {
+    this.editingWish = wish;
+    this.modalContent = wish.content;
+    this.showModal = true;
+  }
+
+  closeModal(): void {
+    this.showModal = false;
+    this.editingWish = null;
+    this.modalContent = "";
+  }
+
+  updateModalContent(content: string): void {
+    this.modalContent = content;
+  }
+
+  async submitWish(): Promise<void> {
+    const trimmedContent: string = this.modalContent.trim();
+    if (trimmedContent.length === 0) {
+      return;
+    }
+
+    if (this.editingWish !== null) {
+      await WishService.updateWish(this.editingWish.id, trimmedContent);
+    } else {
+      await WishService.addWish(trimmedContent);
+    }
+
+    this.closeModal();
+    await this.loadWishes();
+  }
+
+  showDeleteConfirmDialog(wish: WishModel): void {
+    this.deletingWish = wish;
+    this.showDeleteConfirm = true;
+  }
+
+  hideDeleteConfirm(): void {
+    this.showDeleteConfirm = false;
+    this.deletingWish = null;
+  }
+
+  async confirmDeleteWish(): Promise<void> {
+    if (this.deletingWish !== null) {
+      await WishService.deleteWish(this.deletingWish.id);
+    }
+    this.hideDeleteConfirm();
+    await this.loadWishes();
+  }
+
+  showFulfillConfirmDialog(wish: WishModel): void {
+    this.fulfillingWish = wish;
+    this.showFulfillConfirm = true;
+  }
+
+  hideFulfillConfirm(): void {
+    this.showFulfillConfirm = false;
+    this.fulfillingWish = null;
+  }
+
+  async confirmFulfillWish(): Promise<void> {
+    if (this.fulfillingWish !== null) {
+      await WishService.fulfillWish(this.fulfillingWish.id);
+    }
+    this.hideFulfillConfirm();
+    await this.loadWishes();
+  }
+
+  canSubmit(): boolean {
+    return this.modalContent.trim().length > 0 && this.modalContent.trim().length <= 200;
+  }
+
+  // ---- Batch Delete (fulfilled tab) ----
+
+  toggleBatchDeleteMode(): void {
+    this.batchDeleteMode = !this.batchDeleteMode;
+    if (!this.batchDeleteMode) {
+      this.selectedWishIds = [];
+    }
+  }
+
+  toggleWishSelection(id: number): void {
+    const idx: number = this.selectedWishIds.indexOf(id);
+    if (idx >= 0) {
+      this.selectedWishIds.splice(idx, 1);
+    } else {
+      this.selectedWishIds.push(id);
+    }
+  }
+
+  isWishSelected(id: number): boolean {
+    return this.selectedWishIds.indexOf(id) >= 0;
+  }
+
+  async batchDeleteWishes(): Promise<void> {
+    const ids: number[] = this.selectedWishIds;
+    for (let i = 0; i < ids.length; i++) {
+      await WishService.deleteWish(ids[i]);
+    }
+    this.selectedWishIds = [];
+    this.batchDeleteMode = false;
+    await this.loadWishes();
+  }
+}
+{
+  "module": {
+    "name": "Lottery",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "LotteryAbility",
+    "deviceTypes": [
+      "phone",
+      "tablet"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "LotteryAbility",
+        "srcEntry": "./ets/lotteryability/LotteryAbility.ets",
+        "description": "$string:LotteryAbility_desc",
+        "icon": "$media:layered_image",
+        "label": "$string:LotteryAbility_label",
+        "startWindowIcon": "$media:layered_image",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "ohos.want.action.home"
+            ]
+          }
+        ]
+      }
+    ],
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.ACCELEROMETER",
+        "reason": "$string:accelerometer_permission_reason",
+        "usedScene": {
+          "abilities": [
+            "LotteryAbility"
+          ],
+          "when": "inuse"
+        }
+      },
+      {
+        "name": "ohos.permission.VIBRATE",
+        "reason": "$string:vibrate_permission_reason",
+        "usedScene": {
+          "abilities": [
+            "LotteryAbility"
+          ],
+          "when": "inuse"
+        }
+      }
+    ],
+    "extensionAbilities": [
+      {
+        "name": "LotteryBackupAbility",
+        "srcEntry": "./ets/lotterybackupability/LotteryBackupAbility.ets",
+        "type": "backup",
+        "exported": false,
+        "metadata": [
+          {
+            "name": "ohos.extension.backup",
+            "resource": "$profile:backup_config"
+          }
+        ]
+      }
+    ]
+  }
+}{
+  "app": {
+    "bundleName": "com.et.Lottery",
+    "vendor": "刘京辰",
+    "versionCode": 1000000,
+    "versionName": "1.0.0",
+    "buildVersion": "1",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
+  }
+}
+{
+  "string": [
+    { "name": "module_desc", "value": "庙签 - 本地抽签应用" },
+    { "name": "LotteryAbility_desc", "value": "庙签主界面" },
+    { "name": "LotteryAbility_label", "value": "庙签" },
+    { "name": "accelerometer_permission_reason", "value": "用于摇一摇抽签功能" },
+    { "name": "vibrate_permission_reason", "value": "用于抽签时的震动反馈" },
+    { "name": "app_title", "value": "庙 签" },
+    { "name": "app_subtitle", "value": "心诚则灵" },
+    { "name": "app_tagline", "value": "心诚则灵 . 福至心灵" },
+    { "name": "wish_tagline", "value": "心之所愿 . 终将如愿" },
+    { "name": "tab_fortune", "value": "抽签" },
+    { "name": "tab_fortune_icon", "value": "签" },
+    { "name": "tab_wish", "value": "许愿" },
+    { "name": "tab_wish_icon", "value": "愿" },
+    { "name": "tab_mine", "value": "我的" },
+    { "name": "tab_mine_icon", "value": "缘" },
+    { "name": "shake_hint", "value": "摇一摇手机 或 点击下方按钮" },
+    { "name": "drawing_hint", "value": "抽签中..." },
+    { "name": "draw_button", "value": "抽取签条" },
+    { "name": "draw_button_icon", "value": "抽" },
+    { "name": "retry_button", "value": "再求一签" },
+    { "name": "retry_arrow", "value": ">" },
+    { "name": "gold_separator", "value": " * " },
+    { "name": "wish_page_title", "value": "许愿墙" },
+    { "name": "wish_active_tab", "value": "进行中" },
+    { "name": "wish_fulfilled_tab", "value": "已还愿" },
+    { "name": "wish_empty_title", "value": "暂无愿望" },
+    { "name": "wish_empty_hint", "value": "点击右下角按钮写下你的心愿" },
+    { "name": "wish_add_title", "value": "许下心愿" },
+    { "name": "wish_edit_title", "value": "修改愿望" },
+    { "name": "wish_input_placeholder", "value": "写下你的心愿..." },
+    { "name": "wish_submit_btn", "value": "许愿" },
+    { "name": "wish_char_count", "value": "%d / 200" },
+    { "name": "wish_confirm_delete", "value": "确定要删除这个愿望吗?" },
+    { "name": "wish_confirm_fulfill", "value": "确定已如愿以偿?" },
+    { "name": "wish_fulfill_btn", "value": "还愿" },
+    { "name": "wish_edit_btn", "value": "修改" },
+    { "name": "wish_delete_btn", "value": "删除" },
+    { "name": "cancel", "value": "取消" },
+    { "name": "confirm", "value": "确定" },
+    { "name": "save", "value": "保存" },
+    { "name": "save_btn", "value": "保存" },
+    { "name": "mine_fortune_pool", "value": "签筒管理" },
+    { "name": "mine_draw_history", "value": "抽签历史" },
+    { "name": "mine_add_fortune", "value": "+ 添加签文" },
+    { "name": "mine_edit_fortune_title", "value": "编辑签文" },
+    { "name": "mine_add_fortune_title", "value": "添加签文" },
+    { "name": "mine_fortune_level", "value": "签等" },
+    { "name": "mine_fortune_weight", "value": "权重 (概率)" },
+    { "name": "mine_fortune_text", "value": "签文内容" },
+    { "name": "mine_fortune_blessing", "value": "祝福语" },
+    { "name": "mine_fortune_empty", "value": "签筒为空, 请先添加签文" },
+    { "name": "mine_history_empty", "value": "暂无抽签记录" },
+    { "name": "mine_fortune_count", "value": "%d 支签" },
+    { "name": "mine_history_count", "value": "%d 条记录" },
+    { "name": "mine_note_title", "value": "编辑感悟" },
+    { "name": "mine_note_label", "value": "我的感悟" },
+    { "name": "mine_note_placeholder", "value": "写下你的感悟..." },
+    { "name": "mine_note_btn", "value": "感悟" },
+    { "name": "mine_edit_btn", "value": "编辑" },
+    { "name": "mine_delete_btn", "value": "删除" },
+    { "name": "mine_confirm_delete_fortune", "value": "确定要删除这个签文吗?" },
+    { "name": "mine_confirm_delete_history", "value": "确定要删除这条记录吗?" },
+    { "name": "default_nickname", "value": "有缘人" },
+    { "name": "nickname_edit_hint", "value": " *" },
+    { "name": "empty_fortune_pool_error", "value": "签筒为空，请先添加签文" }
+  ]
+}
+{
+  "color": [
+    { "name": "start_window_background", "value": "#F5EFE6" },
+    { "name": "bg_primary", "value": "#F5EFE6" },
+    { "name": "bg_warm_light", "value": "#FBF7F0" },
+    { "name": "bg_warm_mid", "value": "#F8F0E5" },
+    { "name": "bg_warm_dark", "value": "#EDE0CC" },
+    { "name": "color_accent", "value": "#8B1A1A" },
+    { "name": "color_accent_dark", "value": "#6B1515" },
+    { "name": "color_accent_deep", "value": "#4A0E0E" },
+    { "name": "color_accent_light", "value": "#A02020" },
+    { "name": "color_gold", "value": "#C9A04B" },
+    { "name": "color_gold_dark", "value": "#B8860B" },
+    { "name": "color_gold_deep", "value": "#8B6914" },
+    { "name": "color_gold_light", "value": "#D4A017" },
+    { "name": "color_gold_pale", "value": "#E0C8A0" },
+    { "name": "color_text_primary", "value": "#2C1810" },
+    { "name": "color_text_secondary", "value": "#7A6A5C" },
+    { "name": "color_text_tertiary", "value": "#9B8B7A" },
+    { "name": "color_text_muted", "value": "#C0B5A5" },
+    { "name": "color_text_on_dark", "value": "#FBF7F0" },
+    { "name": "color_card_bg", "value": "#FFFBF5" },
+    { "name": "color_border_light", "value": "#E5DDD0" },
+    { "name": "color_border_gold", "value": "#C9A04B30" },
+    { "name": "color_divider_gold", "value": "#C9A04B50" },
+    { "name": "color_tab_active_bg", "value": "#E8DDCE" },
+    { "name": "color_tab_active_text", "value": "#FBF7F0" },
+    { "name": "color_fortune_best", "value": "#C59B3C" },
+    { "name": "color_fortune_great", "value": "#D4A017" },
+    { "name": "color_fortune_good", "value": "#5B8C5A" },
+    { "name": "color_fortune_fair", "value": "#8B7D72" },
+    { "name": "color_fortune_worst", "value": "#999999" },
+    { "name": "color_danger", "value": "#C04040" },
+    { "name": "color_danger_border", "value": "#F0E0E0" },
+    { "name": "color_overlay_dark", "value": "#60000000" },
+    { "name": "color_shadow_card", "value": "#10000000" },
+    { "name": "color_shadow_button", "value": "#18000000" },
+    { "name": "color_shadow_modal", "value": "#30000000" },
+    { "name": "color_accent_glow", "value": "#0C8B1A1A" },
+    { "name": "color_gold_glow", "value": "#08C9A04B" },
+    { "name": "color_tube_body_top", "value": "#8B4513" },
+    { "name": "color_tube_body_mid", "value": "#6B3410" },
+    { "name": "color_tube_body_bottom", "value": "#4A2008" },
+    { "name": "color_stick_light", "value": "#FAEBD7" },
+    { "name": "color_stick_mid", "value": "#F0DCC0" },
+    { "name": "color_user_gradient_start", "value": "#6B1515" },
+    { "name": "color_user_gradient_end", "value": "#B8402A" },
+    { "name": "color_btn_red_top", "value": "#B22222" },
+    { "name": "color_btn_red_mid", "value": "#991B1B" },
+    { "name": "color_btn_red_bottom", "value": "#7A1515" }
+  ]
+}
+{
+  "float": [
+    { "name": "font_size_hero", "value": "36fp" },
+    { "name": "font_size_title", "value": "22fp" },
+    { "name": "font_size_subtitle", "value": "17fp" },
+    { "name": "font_size_body", "value": "15fp" },
+    { "name": "font_size_caption", "value": "13fp" },
+    { "name": "font_size_small", "value": "11fp" },
+    { "name": "font_size_button", "value": "16fp" },
+    { "name": "font_size_result", "value": "26fp" },
+    { "name": "font_size_blessing", "value": "15fp" },
+    { "name": "font_size_icon_lg", "value": "34fp" },
+    { "name": "font_size_icon_md", "value": "18fp" },
+    { "name": "font_size_tab", "value": "11fp" },
+    { "name": "space_xs", "value": "4vp" },
+    { "name": "space_sm", "value": "8vp" },
+    { "name": "space_md", "value": "16vp" },
+    { "name": "space_lg", "value": "24vp" },
+    { "name": "space_xl", "value": "32vp" },
+    { "name": "space_section", "value": "20vp" },
+    { "name": "space_card_padding", "value": "18vp" },
+    { "name": "space_modal_padding", "value": "24vp" },
+    { "name": "border_radius_xs", "value": "4vp" },
+    { "name": "border_radius_sm", "value": "8vp" },
+    { "name": "border_radius_md", "value": "12vp" },
+    { "name": "border_radius_lg", "value": "16vp" },
+    { "name": "border_radius_xl", "value": "20vp" },
+    { "name": "border_radius_full", "value": "999vp" },
+    { "name": "tube_width", "value": "130vp" },
+    { "name": "tube_body_height", "value": "180vp" },
+    { "name": "tube_rim_height", "value": "18vp" },
+    { "name": "tube_base_height", "value": "14vp" },
+    { "name": "stick_width", "value": "44vp" },
+    { "name": "stick_height", "value": "64vp" },
+    { "name": "icon_lg", "value": "60vp" },
+    { "name": "icon_md", "value": "44vp" },
+    { "name": "icon_sm", "value": "28vp" },
+    { "name": "button_height", "value": "50vp" },
+    { "name": "button_height_sm", "value": "38vp" },
+    { "name": "nav_height", "value": "52vp" },
+    { "name": "card_min_width", "value": "88%" },
+    { "name": "modal_width_sm", "value": "75%" },
+    { "name": "modal_width_md", "value": "82%" },
+    { "name": "modal_width_lg", "value": "88%" },
+    { "name": "avatar_size", "value": "76vp" },
+    { "name": "fab_size", "value": "56vp" }
+  ]
+}
+{
+  "src": [
+    "pages/MainPage"
+  ]
+}import { hapTasks } from '@ohos/hvigor-ohos-plugin';
+
+export default {
+  system: hapTasks, /* Built-in plugin of Hvigor. It cannot be modified. */
+  plugins: []       /* Custom plugin to extend the functionality of Hvigor. */
+}import localUnitTest from './LocalUnit.test';
+
+export default function testsuite() {
+  localUnitTest();
+}import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
+
+export default function localUnitTest() {
+  describe('localUnitTest', () => {
+    // Defines a test suite. Two parameters are supported: test suite name and test suite function.
+    beforeAll(() => {
+      // Presets an action, which is performed only once before all test cases of the test suite start.
+      // This API supports only one parameter: preset action function.
+    });
+    beforeEach(() => {
+      // Presets an action, which is performed before each unit test case starts.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: preset action function.
+    });
+    afterEach(() => {
+      // Presets a clear action, which is performed after each unit test case ends.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: clear action function.
+    });
+    afterAll(() => {
+      // Presets a clear action, which is performed after all test cases of the test suite end.
+      // This API supports only one parameter: clear action function.
+    });
+    it('assertContain', 0, () => {
+      // Defines a test case. This API supports three parameters: test case name, filter parameter, and test case function.
+      let a = 'abc';
+      let b = 'b';
+      // Defines a variety of assertion methods, which are used to declare expected boolean conditions.
+      expect(a).assertContain(b);
+      expect(a).assertEqual(a);
+    });
+  });
+}{
+  "color": [
+    { "name": "start_window_background", "value": "#1A1510" },
+    { "name": "bg_primary", "value": "#1A1510" },
+    { "name": "bg_warm_light", "value": "#221C16" },
+    { "name": "bg_warm_mid", "value": "#2A2018" },
+    { "name": "bg_warm_dark", "value": "#18120C" },
+    { "name": "color_accent", "value": "#E06050" },
+    { "name": "color_accent_dark", "value": "#FF8A75" },
+    { "name": "color_accent_deep", "value": "#C04030" },
+    { "name": "color_accent_light", "value": "#F08070" },
+    { "name": "color_gold", "value": "#D4A017" },
+    { "name": "color_gold_dark", "value": "#E0B840" },
+    { "name": "color_gold_deep", "value": "#C99828" },
+    { "name": "color_gold_light", "value": "#E8C860" },
+    { "name": "color_gold_pale", "value": "#A08050" },
+    { "name": "color_text_primary", "value": "#E8D5C0" },
+    { "name": "color_text_secondary", "value": "#B0A090" },
+    { "name": "color_text_tertiary", "value": "#908070" },
+    { "name": "color_text_muted", "value": "#6A5E50" },
+    { "name": "color_text_on_dark", "value": "#FBF7F0" },
+    { "name": "color_card_bg", "value": "#2A2018" },
+    { "name": "color_border_light", "value": "#3C3028" },
+    { "name": "color_border_gold", "value": "#C9A04B40" },
+    { "name": "color_divider_gold", "value": "#C9A04B60" },
+    { "name": "color_tab_active_bg", "value": "#3C3024" },
+    { "name": "color_tab_active_text", "value": "#FBF7F0" },
+    { "name": "color_fortune_best", "value": "#D4A017" },
+    { "name": "color_fortune_great", "value": "#E0B030" },
+    { "name": "color_fortune_good", "value": "#6BA86A" },
+    { "name": "color_fortune_fair", "value": "#A09080" },
+    { "name": "color_fortune_worst", "value": "#808080" },
+    { "name": "color_danger", "value": "#E06050" },
+    { "name": "color_danger_border", "value": "#4A2820" },
+    { "name": "color_overlay_dark", "value": "#80000000" },
+    { "name": "color_shadow_card", "value": "#20000000" },
+    { "name": "color_shadow_button", "value": "#28000000" },
+    { "name": "color_shadow_modal", "value": "#40000000" },
+    { "name": "color_accent_glow", "value": "#15E06050" },
+    { "name": "color_gold_glow", "value": "#10D4A017" },
+    { "name": "color_tube_body_top", "value": "#8B5E3C" },
+    { "name": "color_tube_body_mid", "value": "#6B4428" },
+    { "name": "color_tube_body_bottom", "value": "#4A2A18" },
+    { "name": "color_stick_light", "value": "#D4C0A0" },
+    { "name": "color_stick_mid", "value": "#C0A880" },
+    { "name": "color_user_gradient_start", "value": "#A02020" },
+    { "name": "color_user_gradient_end", "value": "#D04040" },
+    { "name": "color_btn_red_top", "value": "#D44040" },
+    { "name": "color_btn_red_mid", "value": "#B83030" },
+    { "name": "color_btn_red_bottom", "value": "#A02020" }
+  ]
+}
+{
+  "allowToBackupRestore": true
+}{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "庙签"
+    }
+  ]
+}
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium';
+
+export default function abilityTest() {
+  describe('ActsAbilityTest', () => {
+    // Defines a test suite. Two parameters are supported: test suite name and test suite function.
+    beforeAll(() => {
+      // Presets an action, which is performed only once before all test cases of the test suite start.
+      // This API supports only one parameter: preset action function.
+    })
+    beforeEach(() => {
+      // Presets an action, which is performed before each unit test case starts.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: preset action function.
+    })
+    afterEach(() => {
+      // Presets a clear action, which is performed after each unit test case ends.
+      // The number of execution times is the same as the number of test cases defined by **it**.
+      // This API supports only one parameter: clear action function.
+    })
+    afterAll(() => {
+      // Presets a clear action, which is performed after all test cases of the test suite end.
+      // This API supports only one parameter: clear action function.
+    })
+    it('assertContain', 0, () => {
+      // Defines a test case. This API supports three parameters: test case name, filter parameter, and test case function.
+      hilog.info(0x0000, 'testTag', '%{public}s', 'it begin');
+      let a = 'abc';
+      let b = 'b';
+      // Defines a variety of assertion methods, which are used to declare expected boolean conditions.
+      expect(a).assertContain(b);
+      expect(a).assertEqual(a);
+    })
+  })
+}import abilityTest from './Ability.test';
+
+export default function testsuite() {
+  abilityTest();
+}{
+  "apiType": "stageMode",
+  "buildOption": {
+    "resOptions": {
+      "copyCodeResource": {
+        "enable": false
+      }
+    }
+  },
+  "buildOptionSet": [
+    {
+      "name": "release",
+      "arkOptions": {
+        "obfuscation": {
+          "ruleOptions": {
+            "enable": false,
+            "files": [
+              "./obfuscation-rules.txt"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "targets": [
+    {
+      "name": "default"
+    },
+    {
+      "name": "ohosTest"
+    }
+  ]
+}{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "A:/HMOSkey/et.p12",
+          "storePassword": "00000030CA94120D2214EE08C78A40EF6B52615C886933B8234B549B9DD58AA0FF78110043E1B53C92AEAC81FBBF91FE7DB56FB3AF7EF1D4B329C82D5B01FBEC",
+          "keyAlias": "etapp11",
+          "keyPassword": "00000030F6DD6CA3553EEFE7F3DB8EF728EBBBDC77D70C5DAEE936C04B6CAB8FC2E26CC63EFC4DE45F851C97E5AB3C91E124CEF150CA355232AAE02761CEED2F",
+          "signAlg": "SHA256withECDSA",
+          "profile": "A:/HMOSkey/etapp11Release.p7b",
+          "certpath": "A:/HMOSkey/etapp1.cer"
+        }
+      },
+      {
+        "name": "release",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "A:/HMOSkey/et.p12",
+          "storePassword": "Chinese20040731~Chinese20040731~",
+          "keyAlias": "etapp11",
+          "keyPassword": "Chinese20040731~Chinese20040731~",
+          "signAlg": "SHA256withECDSA",
+          "profile": "A:/HMOSkey/etapp11Release.p7b",
+          "certpath": "A:/HMOSkey/etapp1.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.1.1(24)",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "Lottery",
+      "srcPath": "./Lottery",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}{
+  "name": "lottery",
+  "version": "1.0.0",
+  "description": "庙签 - 本地抽签应用",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {}
+}{
+  "modelVersion": "6.1.1",
+  "description": "Please describe the basic information.",
+  "dependencies": {
+  },
+  "devDependencies": {
+    "@ohos/hypium": "1.0.25",
+    "@ohos/hamock": "1.0.0"
+  }
+}
+{
+  "files": [
+    "**/*.ets"
+  ],
+  "ignore": [
+    "**/src/ohosTest/**/*",
+    "**/src/test/**/*",
+    "**/src/mock/**/*",
+    "**/node_modules/**/*",
+    "**/oh_modules/**/*",
+    "**/build/**/*",
+    "**/.preview/**/*"
+  ],
+  "ruleSet": [
+    "plugin:@performance/recommended",
+    "plugin:@typescript-eslint/recommended"
+  ],
+  "rules": {
+    "@security/no-unsafe-aes": "error",
+    "@security/no-unsafe-hash": "error",
+    "@security/no-unsafe-mac": "warn",
+    "@security/no-unsafe-dh": "error",
+    "@security/no-unsafe-dsa": "error",
+    "@security/no-unsafe-ecdsa": "error",
+    "@security/no-unsafe-rsa-encrypt": "error",
+    "@security/no-unsafe-rsa-sign": "error",
+    "@security/no-unsafe-rsa-key": "error",
+    "@security/no-unsafe-dsa-key": "error",
+    "@security/no-unsafe-dh-key": "error",
+    "@security/no-unsafe-3des": "error"
+  }
+}# Define project specific obfuscation rules here.
+# You can include the obfuscation configuration files in the current module's build-profile.json5.
+#
+# For more details, see
+#   https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/source-obfuscation
+
+# Obfuscation options:
+# -disable-obfuscation: disable all obfuscations
+# -enable-property-obfuscation: obfuscate the property names
+# -enable-toplevel-obfuscation: obfuscate the names in the global scope
+# -compact: remove unnecessary blank spaces and all line feeds
+# -remove-log: remove all console.* statements
+# -print-namecache: print the name cache that contains the mapping from the old names to new names
+# -apply-namecache: reuse the given cache file
+
+# Keep options:
+# -keep-property-name: specifies property names that you want to keep
+# -keep-global-name: specifies names that you want to keep in the global scope
+
+-enable-property-obfuscation
+-enable-toplevel-obfuscation
+-enable-filename-obfuscation
+-enable-export-obfuscation{
+  "modelVersion": "6.1.1",
+  "dependencies": {
+  },
+  "execution": {
+    // "analyze": "normal",                     /* Define the build analyze mode. Value: [ "normal" | "advanced" | "ultrafine" | false ]. Default: "normal" */
+    // "daemon": true,                          /* Enable daemon compilation. Value: [ true | false ]. Default: true */
+    // "incremental": true,                     /* Enable incremental compilation. Value: [ true | false ]. Default: true */
+    // "parallel": true,                        /* Enable parallel compilation. Value: [ true | false ]. Default: true */
+    // "typeCheck": false,                      /* Enable typeCheck. Value: [ true | false ]. Default: false */
+    // "optimizationStrategy": "memory"         /* Define the optimization strategy. Value: [ "memory" | "performance" ]. Default: "memory" */
+  },
+  "logging": {
+    // "level": "info"                          /* Define the log level. Value: [ "debug" | "info" | "warn" | "error" ]. Default: "info" */
+  },
+  "debugging": {
+    // "stacktrace": false                      /* Disable stacktrace compilation. Value: [ true | false ]. Default: false */
+  },
+  "nodeOptions": {
+    // "maxOldSpaceSize": 8192                  /* Enable nodeOptions maxOldSpaceSize compilation. Unit M. Used for the daemon process. Default: 8192*/
+    // "exposeGC": true                         /* Enable to trigger garbage collection explicitly. Default: true*/
+  }
+}
+{
+}{
+  "module": {
+    "name": "Lottery_test",
+    "type": "feature",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1",
+      "car",
+      "wearable",
+      "tv"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false
+  }
+}

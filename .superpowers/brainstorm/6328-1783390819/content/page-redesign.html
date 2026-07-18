@@ -1,0 +1,236 @@
+<h2>三个页面重构方案</h2>
+<p class="subtitle">Before → After 对比，点击选择认可的设计改动</p>
+
+<div class="section">
+  <h3>🎯 页面一：抽签页（FortuneDrawContent）</h3>
+</div>
+
+<div class="split">
+  <div class="mockup" style="padding:0;">
+    <div class="mockup-header">⛔ 当前问题</div>
+    <div class="mockup-body" style="background:#F5EFE6; min-height:300px;">
+      <div style="text-align:center; padding:20px;">
+        <div style="font-size:28px; font-weight:bold; color:#3C1A0E; letter-spacing:12px;">庙 签</div>
+        <div style="font-size:12px; color:#9B8B7A; margin-bottom:20px;">心诚则灵</div>
+        <div style="width:100px; margin:0 auto; background:#7A3B1E; height:140px; border-radius:8px; opacity:0.6;"></div>
+        <div style="margin-top:20px; padding:10px 24px; background:#991B1B; color:white; border-radius:20px; display:inline-block;">抽 抽取签条</div>
+      </div>
+      <ul style="font-size:11px; color:#888; margin:12px;">
+        <li>签筒用纯色块 + 横线模拟</li>
+        <li>无纹理/光影细节</li>
+        <li>按钮造型简单</li>
+        <li>整体苍白缺乏氛围</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mockup" style="padding:0;">
+    <div class="mockup-header">✅ 重构方案</div>
+    <div class="mockup-body" style="background:linear-gradient(180deg, #FBF7F0 0%, #F5EFE6 40%, #EDE0CC 100%); min-height:300px; position:relative; overflow:hidden;">
+      <!-- 背景装饰 -->
+      <div style="position:absolute; top:-20px; right:-20px; width:120px; height:120px; border-radius:60px; background:radial-gradient(circle, rgba(201,160,75,0.15), transparent);"></div>
+      <div style="position:absolute; bottom:-30px; left:-30px; width:150px; height:150px; border-radius:75px; background:radial-gradient(circle, rgba(139,26,26,0.08), transparent);"></div>
+
+      <div style="text-align:center; padding:20px; position:relative;">
+        <!-- 祥云装饰线 -->
+        <div style="margin-bottom:16px; font-size:12px; color:#C9A04B60; letter-spacing:16px;">☁  ☁  ☁</div>
+        <div style="font-size:32px; font-weight:bold; background:linear-gradient(180deg, #8B1A1A, #5C1111); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:16px;">廟 簽</div>
+        <div style="font-size:11px; color:#B8860B; letter-spacing:8px; margin-bottom:24px;">✦ 心 誠 則 靈 ✦</div>
+
+        <!-- 签筒 - 升级版 -->
+        <div style="width:110px; margin:0 auto; position:relative;">
+          <div style="width:120px; height:20px; background:linear-gradient(180deg, #FFD70040, #C9A04B, #8B6914); border-radius:10px 10px 4px 4px; box-shadow:0 2px 8px rgba(201,160,75,0.3);"></div>
+          <div style="width:120px; height:130px; background:linear-gradient(180deg, #8B4513 0%, #6B3410 50%, #4A2008 100%); border-radius:4px; margin:0 auto; box-shadow:inset 0 0 20px rgba(0,0,0,0.3), 0 4px 16px rgba(44,24,16,0.4); position:relative;">
+            <div style="position:absolute; top:8px; left:8px; right:8px; bottom:8px; border:1px solid rgba(201,160,75,0.2); border-radius:2px;"></div>
+            <div style="position:absolute; top:20px; left:50%; transform:translateX(-50%); width:35px; height:90px; background:linear-gradient(180deg, #FAEBD7, #F0DCC0); border-radius:4px; border:1px solid #C9A04B;"></div>
+            <div style="position:absolute; top:35px; left:15px; width:35px; height:75px; background:linear-gradient(180deg, #F5E6D0, #E8D5B8); border-radius:4px; border:1px solid #D4B896; opacity:0.6;"></div>
+            <div style="position:absolute; top:35px; right:15px; width:35px; height:75px; background:linear-gradient(180deg, #F5E6D0, #E8D5B8); border-radius:4px; border:1px solid #D4B896; opacity:0.6;"></div>
+          </div>
+          <div style="width:130px; height:14px; background:linear-gradient(180deg, #B8860B, #8B6914); border-radius:4px 4px 8px 8px; margin:0 auto; box-shadow:0 2px 6px rgba(139,105,20,0.4);"></div>
+        </div>
+
+        <!-- 升级按钮 -->
+        <div style="margin-top:20px; display:inline-block; padding:8px 32px; background:linear-gradient(180deg, #FFFBF5, #F5EDDF); border:2px solid #C9A04B; border-radius:24px; font-size:14px; color:#8B1A1A; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,0.1); position:relative;">
+          <span style="display:inline-block; width:32px; height:32px; background:linear-gradient(180deg, #B22222, #8B1A1A); border-radius:16px; line-height:32px; color:white; margin-right:8px;">抽</span>
+          抽取签条
+        </div>
+        <div style="font-size:10px; color:#9B8B7A; margin-top:12px;">摇一摇手机 或 点击上方按钮</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:12px; font-size:13px; color:#555; padding:8px 16px; background:#FFFBF0; border-radius:8px; border-left:3px solid #C9A04B;">
+  <strong>改动要点：</strong>① 背景加光晕纹理 + 祥云装饰线 ② 签筒增加木纹渐变、金属光泽包边、内壁阴影 ③ 按钮改为铜钱造型（红底圆 + 外框） ④ 标题使用渐变字色
+</div>
+
+<div class="section" style="margin-top:28px;">
+  <h3>📝 页面二：许愿墙（WishContent）</h3>
+</div>
+
+<div class="split">
+  <div class="mockup" style="padding:0;">
+    <div class="mockup-header">⛔ 当前问题</div>
+    <div class="mockup-body" style="background:#F5EFE6; min-height:240px;">
+      <div style="padding:16px;">
+        <div style="font-size:20px; font-weight:bold; color:#3C1A0E; text-align:center;">许愿墙</div>
+        <div style="font-size:11px; color:#9B8B7A; text-align:center; margin-bottom:8px;">心之所愿 · 终将如愿</div>
+        <div style="display:flex; gap:6px; justify-content:center; margin-bottom:12px;">
+          <span style="padding:4px 16px; background:#8B1A1A; color:white; border-radius:16px; font-size:11px;">进行中</span>
+          <span style="padding:4px 16px; background:#E8DDCE; color:#7A6A5C; border-radius:16px; font-size:11px;">已还愿</span>
+        </div>
+        <div style="background:white; border-radius:8px; padding:12px; margin:6px 0; border-left:3px solid #C9A04B; font-size:12px; color:#555;">愿家人平安健康...</div>
+        <div style="background:white; border-radius:8px; padding:12px; margin:6px 0; border-left:3px solid #C9A04B; font-size:12px; color:#555;">愿考试顺利通过...</div>
+      </div>
+      <ul style="font-size:11px; color:#888; margin:12px;">
+        <li>卡片无视觉层次</li>
+        <li>空状态简陋</li>
+        <li>悬浮按钮无装饰</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mockup" style="padding:0;">
+    <div class="mockup-header">✅ 重构方案</div>
+    <div class="mockup-body" style="background:linear-gradient(180deg, #F5EFE6 0%, #EDE0CC 100%); min-height:240px;">
+      <div style="padding:16px;">
+        <div style="text-align:center;">
+          <span style="font-size:10px; color:#C9A04B60; letter-spacing:10px;">☁</span>
+          <span style="font-size:22px; font-weight:bold; color:#2C1810; letter-spacing:8px;">許 願 牆</span>
+          <span style="font-size:10px; color:#C9A04B60; letter-spacing:10px;">☁</span>
+        </div>
+        <div style="font-size:10px; color:#B8860B; text-align:center; letter-spacing:4px; margin-bottom:12px;">✦ 心之所愿 · 终将如愿 ✦</div>
+
+        <div style="display:flex; gap:4px; justify-content:center; margin-bottom:12px; background:#E8DDCE; padding:3px; border-radius:20px; width:fit-content; margin-left:auto; margin-right:auto;">
+          <span style="padding:5px 18px; background:linear-gradient(135deg, #8B1A1A, #B22222); color:white; border-radius:18px; font-size:11px; box-shadow:0 2px 8px rgba(139,26,26,0.3);">进行中</span>
+          <span style="padding:5px 18px; background:transparent; color:#8B7D72; border-radius:18px; font-size:11px;">已还愿</span>
+        </div>
+
+        <!-- 升级卡片 -->
+        <div style="background:linear-gradient(180deg, #FFFBF5, #F8F0E5); border-radius:14px; padding:12px; margin:6px 0; box-shadow:0 2px 12px rgba(0,0,0,0.06); position:relative; border:1px solid rgba(201,160,75,0.15);">
+          <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; background:linear-gradient(180deg, #D4A017, #B8860B); border-radius:2px;"></div>
+          <div style="margin-left:4px; font-size:13px; color:#2C1810;">愿家人平安健康 🙏</div>
+          <div style="margin-left:4px; font-size:10px; color:#C0B5A5; margin-top:4px;">2026-07-06</div>
+          <div style="position:absolute; right:12px; top:50%; transform:translateY(-50%); display:flex; gap:4px;">
+            <span style="font-size:9px; padding:3px 10px; background:#B8860B; color:white; border-radius:10px;">还愿</span>
+            <span style="font-size:9px; padding:3px 10px; background:white; color:#7A6A5C; border-radius:10px; border:1px solid #E5DDD0;">⋯</span>
+          </div>
+        </div>
+
+        <div style="background:linear-gradient(180deg, #FFFBF5, #F8F0E5); border-radius:14px; padding:12px; margin:6px 0; box-shadow:0 2px 12px rgba(0,0,0,0.06); position:relative; border:1px solid rgba(201,160,75,0.15); opacity:0.55;">
+          <div style="position:absolute; left:0; top:8px; bottom:8px; width:3px; background:linear-gradient(180deg, #AAA090, #9B8B7A); border-radius:2px;"></div>
+          <div style="margin-left:4px; font-size:13px; color:#9B8B7A;">愿考试顺利通过 ✅</div>
+          <div style="margin-left:4px; font-size:10px; color:#C0B5A5; margin-top:4px;">2026-06-15 · 已还愿</div>
+        </div>
+
+        <!-- 悬浮按钮 -->
+        <div style="position:relative; margin-top:8px; text-align:right;">
+          <div style="display:inline-block; width:48px; height:48px; background:linear-gradient(135deg, #B22222, #8B1A1A); border-radius:24px; text-align:center; line-height:48px; color:white; font-size:24px; box-shadow:0 4px 16px rgba(139,26,26,0.4); position:relative;">
+            +
+            <div style="position:absolute; top:-2px; left:-2px; right:-2px; bottom:-2px; border-radius:26px; border:1px solid rgba(201,160,75,0.3);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:12px; font-size:13px; color:#555; padding:8px 16px; background:#FFFBF0; border-radius:8px; border-left:3px solid #C9A04B;">
+  <strong>改动要点：</strong>① 标题增加祥云装饰 ② Tab切换器增加选中态渐变+阴影 ③ 卡片增加微渐变背景+纤细阴影+金色装饰边框 ④ 悬浮按钮增加外圈金线光晕
+</div>
+
+<div class="section" style="margin-top:28px;">
+  <h3>👤 页面三：我的（MineContent）</h3>
+</div>
+
+<div class="split">
+  <div class="mockup" style="padding:0;">
+    <div class="mockup-header">⛔ 当前问题</div>
+    <div class="mockup-body" style="background:#F5EFE6; min-height:220px;">
+      <div style="padding:12px;">
+        <div style="background:linear-gradient(90deg, #8B1A1A, #B8402A); border-radius:12px; padding:16px; color:white; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:56px; height:56px; background:#B8860B; border-radius:28px; text-align:center; line-height:56px; font-size:24px;">缘</div>
+            <div>
+              <div style="font-size:16px; font-weight:bold;">有缘人</div>
+              <div style="font-size:10px; opacity:0.7;">心诚则灵 · 福至心灵</div>
+            </div>
+          </div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:12px; margin-bottom:8px;">
+          <div style="font-size:14px; font-weight:bold; color:#2C1810;">签筒管理 <span style="font-size:10px; color:#9B8B7A;">3 支签</span></div>
+          <div style="font-size:11px; color:#888; margin-top:4px;">上上签 · 中平签 · 下下签</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:12px;">
+          <div style="font-size:14px; font-weight:bold; color:#2C1810;">抽签历史 <span style="font-size:10px; color:#9B8B7A;">5 条记录</span></div>
+          <div style="font-size:11px; color:#888; margin-top:4px;">最近：2026-07-06 上上签</div>
+        </div>
+      </div>
+      <ul style="font-size:11px; color:#888; margin:12px;">
+        <li>用户卡片渐变生硬</li>
+        <li>列表项缺乏活力</li>
+        <li>签等标签与内容拥挤</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mockup" style="padding:0;">
+    <div class="mockup-header">✅ 重构方案</div>
+    <div class="mockup-body" style="background:linear-gradient(180deg, #F5EFE6 0%, #EDE0CC 100%); min-height:220px;">
+      <div style="padding:12px;">
+        <!-- 升级用户卡片 -->
+        <div style="background:linear-gradient(135deg, #6B1515 0%, #8B1A1A 40%, #A0522D 100%); border-radius:16px; padding:20px; margin-bottom:12px; position:relative; overflow:hidden; box-shadow:0 8px 24px rgba(139,26,26,0.3);">
+          <div style="position:absolute; top:-30px; right:-30px; width:140px; height:140px; border-radius:70px; background:radial-gradient(circle, rgba(201,160,75,0.2), transparent);"></div>
+          <div style="position:absolute; bottom:0; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, #C9A04B40, transparent);"></div>
+          <div style="display:flex; align-items:center; gap:12px; position:relative;">
+            <div style="width:64px; height:64px; background:linear-gradient(135deg, #D4A017, #B8860B); border-radius:32px; text-align:center; line-height:64px; font-size:28px; color:white; font-weight:bold; box-shadow:0 4px 16px rgba(201,160,75,0.4); border:2px solid rgba(255,215,0,0.3);">缘</div>
+            <div>
+              <div style="font-size:18px; font-weight:bold; color:#FFFBF5;">有缘人 <span style="font-size:12px; color:#C9A04B;">✎</span></div>
+              <div style="font-size:10px; color:#E0C8A0; letter-spacing:2px;">✦ 心诚则灵 · 福至心灵 ✦</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 升级签筒管理 -->
+        <div style="background:#FFFBF5; border-radius:14px; padding:14px; margin-bottom:8px; box-shadow:0 2px 12px rgba(0,0,0,0.05); border:1px solid rgba(201,160,75,0.1);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div>
+              <span style="font-size:15px; font-weight:bold; color:#2C1810;">签筒管理</span>
+              <span style="font-size:10px; color:#9B8B7A; margin-left:6px;">3 支签</span>
+            </div>
+            <span style="font-size:10px; padding:4px 12px; background:#8B1A1A; color:white; border-radius:12px;">＋ 添加</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span style="font-size:10px; padding:3px 8px; background:#C59B3C; color:white; border-radius:6px;">上上签</span>
+            <span style="font-size:10px; padding:3px 8px; background:#8B7D72; color:white; border-radius:6px;">中平签</span>
+            <span style="font-size:10px; padding:3px 8px; background:#999; color:white; border-radius:6px;">下下签</span>
+          </div>
+        </div>
+
+        <!-- 升级抽签历史 -->
+        <div style="background:#FFFBF5; border-radius:14px; padding:14px; box-shadow:0 2px 12px rgba(0,0,0,0.05); border:1px solid rgba(201,160,75,0.1);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:15px; font-weight:bold; color:#2C1810;">抽签历史 <span style="font-size:10px; color:#9B8B7A;">5 条</span></span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #F0E8D8;">
+            <span style="font-size:9px; padding:2px 8px; background:#C59B3C; color:white; border-radius:4px;">上上签</span>
+            <span style="font-size:11px; color:#2C1810;">春风得意马蹄疾...</span>
+            <span style="font-size:9px; color:#B8860B; margin-left:auto;">感悟</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; padding:6px 0;">
+            <span style="font-size:9px; padding:2px 8px; background:#5B8C5A; color:white; border-radius:4px;">中吉签</span>
+            <span style="font-size:11px; color:#2C1810;">梅花香自苦寒来...</span>
+            <span style="font-size:9px; color:#B8860B; margin-left:auto;">感悟</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:12px; font-size:13px; color:#555; padding:8px 16px; background:#FFFBF0; border-radius:8px; border-left:3px solid #C9A04B;">
+  <strong>改动要点：</strong>① 用户卡片增加光晕纹 + 金线底边 + 金色头像框 ② 签等标签改为彩色圆角chip ③ 列表项增加微妙的金色边框 ④ 按钮改为红底白字小圆角
+</div>
+
+<div style="margin-top:24px; padding:16px; background:#FFFBF0; border-radius:12px; border:1px solid #F0E0C0; text-align:center;">
+  <strong>总结改动范围：</strong> 3个页面文件 + 可能需要新建装饰组件文件。纯UI层改动，不涉及ViewModel和Service逻辑。
+  <br><br>
+  下一步将生成完整的设计文档并进入实现阶段。这个方案可以吗？
+</div>
